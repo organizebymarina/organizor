@@ -371,7 +371,7 @@ function fresh() {
 }
 function normalize(s) {
   const f = fresh();
-  if (!s) { f.presets = {}; f.presetOrder = []; } // fresh install: no shifts until the user adds her own
+  if (!s) { f.presets = { prva: { name: 'Prva smjena', s: '08:00', e: '15:00' } }; f.presetOrder = ['prva']; } // fresh install: no shifts until the user adds her own
   s = Object.assign(f, s || {});
   if (!Array.isArray(s.presetOrder)) { s.presetOrder = ['prva', 'druga', 'cijeli']; for (const k of s.presetOrder) s.presets[k] = Object.assign(fresh().presets[k], s.presets[k] || {}); }
   s.presetOrder = s.presetOrder.filter(k => s.presets[k]);
@@ -942,7 +942,7 @@ const A = {
   mSel(e) { const k = e.dataset.k, now = Date.now(); if (A._mt && A._mt.k === k && now - A._mt.t < 450) { A._mt = null; return A.openDay(e); } A._mt = { k, t: now }; V.mSel = V.date = k; hReplace(snap()); render(); },
   close() { closeSheet(); },
   setFont(e) { S.font = e.dataset.v; save(); render(); },
-  preAdd() { const id = 'p' + uid(); S.presets[id] = { name: 'Nova smjena', s: '09:00', e: '17:00' }; S.presetOrder.push(id); save(); render(); setTimeout(() => { const i = document.querySelector(`[data-pre="${id}"][data-f=name]`); if (i) { i.focus(); i.select(); } }, 50); },
+  preAdd() { const id = 'p' + uid(); S.presets[id] = { name: 'Nova smjena', s: '08:00', e: '15:00' }; S.presetOrder.push(id); save(); render(); setTimeout(() => { const i = document.querySelector(`[data-pre="${id}"][data-f=name]`); if (i) { i.focus(); i.select(); } }, 50); },
   preDel(e) {
     const id = e.dataset.id, p = S.presets[id]; if (!p) return;
     if (S.presetOrder.length <= 1) { toast('Mora ostati barem jedna smjena'); return; }
