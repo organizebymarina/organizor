@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Jost:wght@300;400;500;600&family=Manrope:wght@300;400;500;600;700&family=Lora:wght@500;700&family=Caveat:wght@600;700&family=Nunito:wght@600;800&display=swap">
 <style>
-:root{color-scheme:light;--bg:#F5EEE1;--card:rgba(255,255,255,.62);--ink:#1A1714;--mut:#7A6B5B;--line:#E2D5BF;--chip:#ECE2D1;--sun:#EDE3D2;
+:root{color-scheme:light;--bg:#F5EEE1;--card:rgba(255,255,255,.62);--ink:#1A1714;--mut:#7A6B5B;--line:#1A1714;--chip:#ECE2D1;--sun:#EDE3D2;--tint:#EADCC5;--mid:#A8875F;--deep:#5E4430;
 --ol:#5F6B2E;--olbg:#EEF0DF;--old:#3E461E;--olb:#A3AB78;--br:#5E4430;--brt:#E9DAC4;--red:#A8322A;--pink:#B0546A;--hair:1px;--font:Quicksand,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--font);transition:background .3s}
@@ -228,6 +228,20 @@ textarea.inp{height:auto;min-height:70px;padding:10px 14px}
 .settings .inp{height:38px;font-size:15px;padding:0 10px}
 .settings .ib{width:34px;height:34px}
 .settings .tm{display:flex;align-items:center;gap:6px}.settings .tm .inp{flex:1}
+/* theme layers */
+body{background:linear-gradient(180deg,var(--tint) 0,var(--bg) 300px) no-repeat,var(--bg)}
+nav{background:var(--tint)!important;border-top-color:transparent!important}
+nav button.on{color:var(--deep)}
+nav .plus{background:var(--deep)!important}
+.top h1{color:var(--deep)}
+.top .sub,.sech,.mh:not(.s){color:var(--mid)}
+.mc.today .n,.wr.today .dn div:last-child{border-color:var(--deep)!important}
+.mc.sel .n{background:var(--deep)}
+.btn.dark,.opt button.on{background:var(--deep);border-color:var(--deep)}
+.settings .card h2,.sheet h2{color:var(--deep)}
+.themes button.on i{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--deep)}
+.wel{background:linear-gradient(180deg,var(--tint),var(--bg) 60%)}.wel .hi{color:var(--mid)}.wel h1{color:var(--deep)}.wel .go{background:var(--deep)}
+.sitsec .sech{color:var(--deep)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -306,22 +320,23 @@ const LOOKS = [['kvadrat', 'Kvadrat'], ['krug', 'Krug'], ['puna', 'Puna boja'], 
 const FONTS = [['Manrope', 'Osnovni'], ['Lora', 'Lora'], ['Caveat', 'Caveat'], ['Nunito', 'Nunito']];
 const SOUNDS = [['zvono', 'Zvono', 'jasno, kao budilica'], ['njezno', 'Nježno', 'tiho, mekani akord'], ['uporno', 'Uporno', 'kratki brzi pisak']];
 const THEMES = [
-  ['krem', 'Krem', '#F5EEE1', '#EDE3D2', '#E2D5BF', '#ECE2D1'],
-  ['roza', 'Pudrasta', '#F8EDEC', '#F1E0DE', '#EAD3D0', '#F1E1DF'],
-  ['breskva', 'Breskva', '#FBF0E7', '#F4E3D5', '#EDD7C5', '#F4E4D7'],
-  ['lavanda', 'Lavanda', '#F1EEF6', '#E6E1EF', '#DCD5E8', '#E8E3F1'],
-  ['nebo', 'Nebo', '#ECF2F7', '#DFE8F0', '#D1DDE8', '#E0E9F1'],
-  ['menta', 'Menta', '#EBF4EF', '#DDEBE3', '#CDE0D4', '#DFECE4'],
-  ['kadulja', 'Kadulja', '#EFF1E7', '#E3E7D8', '#D5DBC4', '#E4E8DA'],
-  ['bijela', 'Bijela', '#FBFAF8', '#F2EFEA', '#E6E1D9', '#F1EEE9']
+  // id, name, bg, sun, line, chip, tint, mid, deep
+  ['krem', 'Krem', '#F5EEE1', '#EDE3D2', '#E2D5BF', '#ECE2D1', '#EADCC5', '#A8875F', '#5E4430'],
+  ['roza', 'Pudrasta', '#F8EDEC', '#F1E0DE', '#EAD3D0', '#F1E1DF', '#F0D9D6', '#BF8586', '#7A4450'],
+  ['breskva', 'Breskva', '#FBF0E7', '#F4E3D5', '#EDD7C5', '#F4E4D7', '#F5DCC6', '#CC906B', '#8A4E32'],
+  ['lavanda', 'Lavanda', '#F1EEF6', '#E6E1EF', '#DCD5E8', '#E8E3F1', '#E2DAEE', '#9787B6', '#4E3F6E'],
+  ['nebo', 'Nebo', '#ECF2F7', '#DFE8F0', '#D1DDE8', '#E0E9F1', '#D6E3EE', '#7B9BB7', '#34506A'],
+  ['menta', 'Menta', '#EBF4EF', '#DDEBE3', '#CDE0D4', '#DFECE4', '#D5E8DD', '#79A78F', '#2F5A45'],
+  ['kadulja', 'Kadulja', '#EFF1E7', '#E3E7D8', '#D5DBC4', '#E4E8DA', '#DEE4CD', '#929F70', '#4A5530'],
+  ['bijela', 'Bijela', '#FBFAF8', '#F2EFEA', '#E6E1D9', '#F1EEE9', '#EFEBE4', '#A39C90', '#1A1714']
 ];
 const APPFONTS = [['Quicksand', 'Quicksand', 'nježan, zaobljen'], ['Jost', 'Jost', 'tanak, moderan'], ['Nunito', 'Nunito', 'mekan, čitljiv'], ['Lora', 'Lora', 'klasičan, s serifima']];
 const ff = f => (!f || f === 'Manrope') ? 'var(--font)' : f + ',var(--font)';
 function applyTheme() {
   document.documentElement.style.setProperty('--font', (S.font || 'Quicksand') + ',system-ui,sans-serif');
   const t = THEMES.find(x => x[0] === S.theme) || THEMES[0], r = document.documentElement.style;
-  r.setProperty('--bg', t[2]); r.setProperty('--sun', t[3]); r.setProperty('--line', t[4]); r.setProperty('--chip', t[5]);
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t[2];
+  r.setProperty('--bg', t[2]); r.setProperty('--sun', t[3]); r.setProperty('--line', '#1A1714'); r.setProperty('--chip', t[5]); r.setProperty('--tint', t[6]); r.setProperty('--mid', t[7]); r.setProperty('--deep', t[8]);
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t[6];
 }
 const NOCAT = { id: '', name: 'Bez kategorije', color: '#6A5C4C', look: 'kvadrat', font: 'Manrope' };
 
