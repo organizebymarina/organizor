@@ -474,7 +474,7 @@ function viewDay() {
 
   if (F('sitnice')) {
   const sits = S.items.filter(i => i.kind === 'sitnica' && (!i.done || i.doneDate === k));
-  h += `<div class="sec sitsec"><div class="sech" style="align-items:center"><span>Sitnice · bez vremena i dana${sits.filter(i => !i.done).length ? ' · ' + sits.filter(i => !i.done).length : ''}</span><button class="mini" data-act="qsToggle" aria-label="${V.qsOpen ? 'Zatvori dodavanje sitnice' : 'Dodaj sitnicu'}">${V.qsOpen ? '−' : '+'}</button></div><div class="chips">`;
+  h += `<div class="sec sitsec"><div class="sech" style="align-items:center"><span>Sitnice${sits.filter(i => !i.done).length ? ' · ' + sits.filter(i => !i.done).length : ''}</span><button class="mini" data-act="qsToggle" aria-label="${V.qsOpen ? 'Zatvori dodavanje sitnice' : 'Dodaj sitnicu'}">${V.qsOpen ? '−' : '+'}</button></div><div class="chips">`;
   for (const i of sits) {
     const c = catOf(i.cat === undefined ? 'sitnice' : i.cat);
     h += `<span class="sit${i.done ? ' done' : ''}"><button class="sbtn" data-act="toggle" data-id="${i.id}" data-k="${k}" aria-label="${i.done ? 'Vrati' : 'Gotovo'}: ${esc(i.title)}"><span class="box${c.look === 'krug' ? ' round' : ''}${i.done ? ' on' : ''}" style="--c:${c.color}">${i.done ? IC.check : ''}</span></button><button class="tx" data-act="detail" data-id="${i.id}" data-k="${k}" style="font-family:${ff(c.font)};min-height:40px;text-align:left">${esc(i.title)}${hasNotes(i) ? ' ' + IC.note : ''}</button></span>`;
