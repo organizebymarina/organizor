@@ -242,6 +242,8 @@ nav .plus{background:var(--deep)!important}
 .themes button.on i{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--deep)}
 .wel{background:linear-gradient(180deg,var(--tint),var(--bg) 60%)}.wel .hi{color:var(--mid)}.wel h1{color:var(--deep)}.wel .go{background:var(--deep)}
 .sitsec .sech{color:var(--deep)}
+html.script *{font-size-adjust:0.5;font-weight:600}html.script .themes button{font-size-adjust:none;font-size:10px}html.script .qs button,html.script button small{line-height:1.3}
+html.script .wel h1,html.script .top h1{font-weight:700}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -334,6 +336,7 @@ const APPFONTS = [['Quicksand', 'Quicksand', 'nježan, zaobljen'], ['Jost', 'Jos
 const ff = f => (!f || f === 'Manrope') ? 'var(--font)' : f + ',var(--font)';
 function applyTheme() {
   if (S.font === 'Lora') S.font = 'Dancing Script';
+  document.documentElement.classList.toggle('script', S.font === 'Dancing Script');
   document.documentElement.style.setProperty('--font', "'" + (S.font || 'Quicksand') + "',system-ui,sans-serif");
   const t = THEMES.find(x => x[0] === S.theme) || THEMES[0], r = document.documentElement.style;
   r.setProperty('--bg', t[2]); r.setProperty('--sun', t[3]); r.setProperty('--line', '#1A1714'); r.setProperty('--chip', t[5]); r.setProperty('--tint', t[6]); r.setProperty('--mid', t[7]); r.setProperty('--deep', t[8]);
