@@ -1139,7 +1139,8 @@ function showWelcome() {
   document.body.appendChild(w);
   w.querySelector('.go').addEventListener('click', () => { try { localStorage.setItem(WEL, '1'); } catch (e) {} w.classList.add('out'); setTimeout(() => w.remove(), 360); });
 }
-try { if (!localStorage.getItem(WEL)) showWelcome(); } catch (e) {}
+const WEL_ALWAYS = true; // her wish for now: show on every launch
+try { if (WEL_ALWAYS || !localStorage.getItem(WEL)) showWelcome(); } catch (e) {}
 initCloud();
 if ('serviceWorker' in navigator && !inClaude && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
