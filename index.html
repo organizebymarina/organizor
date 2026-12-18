@@ -596,7 +596,7 @@ function viewMonth() {
   if (F('smjene')) h += `<div class="pl" style="font-weight:500;color:${sh ? (sh.t === 'slobodan' ? 'var(--br)' : 'var(--ol)') : 'var(--mut)'}">${sh ? (sh.t === 'slobodan' ? 'Slobodan dan' : esc(sh.name) + ' · ' + hhmm(sh.s) + '–' + hhmm(sh.e)) : 'Smjena nije upisana'}</div>`;
   h += list.length ? list.map(itemRow).join('') : '<div class="empty">Nema događaja.</div>';
   h += `<button class="btn" data-act="addMenu" style="align-self:flex-start;min-height:38px;font-size:13px;padding:0 14px">+ Dodaj događaj</button></div>`;
-  h += '<p class="hint">Sve je povezano. Što upišeš ovdje, odmah se vidi u danu i tjednu, i obrnuto.</p>';
+  h += '<p class="hint">Dvaput dodirni datum da otvoriš dan. Sve je povezano. Što upišeš ovdje, odmah se vidi u danu i tjednu, i obrnuto.</p>';
   return h;
 }
 
@@ -857,7 +857,7 @@ const A = {
   welcome() { showWelcome(); },
   monthGo(e) { const n = +e.dataset.n; if (n === 0) { V.mAnchor = today().slice(0, 7); V.mSel = today(); } else { const [y, m] = V.mAnchor.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); V.mAnchor = keyOf(d).slice(0, 7); V.mSel = keyOf(d); } V.date = V.mSel; nav(); },
   openDay(e) { V.v = 'dan'; V.date = e.dataset.k; nav(); scrollTo(0, 0); },
-  mSel(e) { V.mSel = V.date = e.dataset.k; hReplace(snap()); render(); },
+  mSel(e) { const k = e.dataset.k, now = Date.now(); if (A._mt && A._mt.k === k && now - A._mt.t < 450) { A._mt = null; return A.openDay(e); } A._mt = { k, t: now }; V.mSel = V.date = k; hReplace(snap()); render(); },
   close() { closeSheet(); },
   setFont(e) { S.font = e.dataset.v; save(); render(); },
   preAdd() { const id = 'p' + uid(); S.presets[id] = { name: 'Nova smjena', s: '09:00', e: '17:00' }; S.presetOrder.push(id); save(); render(); setTimeout(() => { const i = document.querySelector(`[data-pre="${id}"][data-f=name]`); if (i) { i.focus(); i.select(); } }, 50); },
