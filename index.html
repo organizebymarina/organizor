@@ -47,7 +47,8 @@ h1,h2,.wr .dn,.mc .n,.wkstrip b{font-variant-numeric:lining-nums;font-feature-se
 .banner.hol{color:var(--red);border-color:#E7C3BE}.banner.bd{color:#8E3550;border-color:#EAC9D2}
 .banner svg{stroke-width:1.6}
 .sec{display:flex;flex-direction:column;gap:0}
-.sec .chips{margin-bottom:8px}.sec>.qa{margin-bottom:8px}
+.sec .chips{margin-bottom:8px}
+.sitsec{margin-top:auto;padding-top:18px;border-top:var(--hair) solid var(--line)}.sec>.qa{margin-bottom:8px}
 .sec>.shift,.sec>.it{margin-bottom:8px}
 .sech{display:flex;justify-content:space-between;font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:1.4px;padding:10px 2px 6px}
 .it{display:flex;align-items:center;gap:10px;background:var(--card);border:var(--hair) solid var(--line);border-radius:14px;padding:4px 14px 4px 4px;min-height:56px}
@@ -471,7 +472,7 @@ function viewDay() {
 
   if (F('sitnice')) {
   const sits = S.items.filter(i => i.kind === 'sitnica' && (!i.done || i.doneDate === k));
-  h += `<div class="sec"><div class="sech"><span>Sitnice · bez vremena i dana</span><span>${sits.filter(i => !i.done).length}</span></div><div class="chips">`;
+  h += `<div class="sec sitsec"><div class="sech"><span>Sitnice · bez vremena i dana</span><span>${sits.filter(i => !i.done).length}</span></div><div class="chips">`;
   for (const i of sits) {
     const c = catOf(i.cat === undefined ? 'sitnice' : i.cat);
     h += `<span class="sit${i.done ? ' done' : ''}"><button class="sbtn" data-act="toggle" data-id="${i.id}" data-k="${k}" aria-label="${i.done ? 'Vrati' : 'Gotovo'}: ${esc(i.title)}"><span class="box${c.look === 'krug' ? ' round' : ''}${i.done ? ' on' : ''}" style="--c:${c.color}">${i.done ? IC.check : ''}</span></button><button class="tx" data-act="detail" data-id="${i.id}" data-k="${k}" style="font-family:${ff(c.font)};min-height:40px;text-align:left">${esc(i.title)}${hasNotes(i) ? ' ' + IC.note : ''}</button></span>`;
