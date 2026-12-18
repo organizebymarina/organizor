@@ -47,6 +47,7 @@ h1,h2,.wr .dn,.mc .n,.wkstrip b{font-variant-numeric:lining-nums;font-feature-se
 .banner.hol{color:var(--red);border-color:#E7C3BE}.banner.bd{color:#8E3550;border-color:#EAC9D2}
 .banner svg{stroke-width:1.6}
 .sec{display:flex;flex-direction:column;gap:0}
+.sec .chips{margin-bottom:8px}.sec>.qa{margin-bottom:8px}
 .sec>.shift,.sec>.it{margin-bottom:8px}
 .sech{display:flex;justify-content:space-between;font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:1.4px;padding:10px 2px 6px}
 .it{display:flex;align-items:center;gap:10px;background:var(--card);border:var(--hair) solid var(--line);border-radius:14px;padding:4px 14px 4px 4px;min-height:56px}
@@ -466,7 +467,7 @@ function viewDay() {
   if (!placed) rows.push(shiftCard);
   if (!list.length && !shiftCard) rows.push('<div class="empty">Još nema ničega za ovaj dan.</div>');
   h += `<div class="sec">${rows.join('')}</div>`;
-  h += `<form class="qa2" data-form="quickAdd"><input id="qa-in" class="inp" placeholder="Brzo dodaj za ovaj dan…" aria-label="Brzo dodaj za ovaj dan" autocomplete="off"><div class="qa"><label class="clock" for="qa-tm">${IC.clock}<input id="qa-tm" inputmode="numeric" maxlength="5" placeholder="--:--" aria-label="Vrijeme, npr. 18:30 (nije obavezno)" autocomplete="off"></label><button type="submit">Dodaj</button></div></form>`;
+  h += V.qaOpen ? `<form class="qa2" data-form="quickAdd"><input id="qa-in" class="inp" placeholder="Naziv događaja" aria-label="Naziv događaja" autocomplete="off"><div class="qa"><label class="clock" for="qa-tm">${IC.clock}<input id="qa-tm" inputmode="numeric" maxlength="5" placeholder="--:--" aria-label="Vrijeme, npr. 18:30 (nije obavezno)" autocomplete="off"></label><button type="submit">Dodaj</button></div><button type="button" class="pill" data-act="qaToggle" style="align-self:flex-start">Odustani</button></form>` : `<button class="btn" data-act="qaToggle" style="align-self:flex-start;min-height:38px;font-size:13px;padding:0 14px">+ Dodaj događaj</button>`;
 
   if (F('sitnice')) {
   const sits = S.items.filter(i => i.kind === 'sitnica' && (!i.done || i.doneDate === k));
@@ -475,7 +476,7 @@ function viewDay() {
     const c = catOf(i.cat === undefined ? 'sitnice' : i.cat);
     h += `<span class="sit${i.done ? ' done' : ''}"><button class="sbtn" data-act="toggle" data-id="${i.id}" data-k="${k}" aria-label="${i.done ? 'Vrati' : 'Gotovo'}: ${esc(i.title)}"><span class="box${c.look === 'krug' ? ' round' : ''}${i.done ? ' on' : ''}" style="--c:${c.color}">${i.done ? IC.check : ''}</span></button><button class="tx" data-act="detail" data-id="${i.id}" data-k="${k}" style="font-family:${ff(c.font)};min-height:40px;text-align:left">${esc(i.title)}${hasNotes(i) ? ' ' + IC.note : ''}</button></span>`;
   }
-  h += `</div><form class="qa" data-form="quickSit"><input id="qs-in" placeholder="Nova sitnica…" aria-label="Nova sitnica" autocomplete="off"><button type="submit">Dodaj</button></form></div>`;
+  h += `</div>${V.qsOpen ? `<form class="qa" data-form="quickSit"><input id="qs-in" placeholder="Nova sitnica…" aria-label="Nova sitnica" autocomplete="off"><button type="submit">Dodaj</button></form><button type="button" class="pill" data-act="qsToggle" style="align-self:flex-start">Gotovo</button>` : `<button class="btn" data-act="qsToggle" style="align-self:flex-start;min-height:38px;font-size:13px;padding:0 14px">+ Dodaj sitnicu</button>`}</div>`;
   }
   return h;
 }
@@ -584,7 +585,7 @@ let ignorePop = false;
 const snap = () => ({ v: V.v, date: V.date, mAnchor: V.mAnchor, mSel: V.mSel });
 const hPush = st => { try { history.pushState(st, ''); } catch (e) {} };
 const hReplace = st => { try { history.replaceState(st, ''); } catch (e) {} };
-function nav() { if (SH) { closeSheet('nav'); hReplace(snap()); } else hPush(snap()); remView(); render(); }
+function nav() { V.qaOpen = V.qsOpen = false; if (SH) { closeSheet('nav'); hReplace(snap()); } else hPush(snap()); remView(); render(); }
 function openSheet(obj, noPush) { if (!SH && !noPush) hPush(Object.assign(snap(), { sheet: 1 })); SH = obj; ov.classList.add('on'); ov.classList.toggle('center', !!obj.center); drawSheet(); }
 function closeSheet(how) {
   const was = !!SH; SH = null; ov.classList.remove('on', 'center'); ov.innerHTML = ''; stopSound();
@@ -813,6 +814,8 @@ const A = {
       delete S.presets[id]; S.presetOrder = S.presetOrder.filter(x => x !== id); save(); closeSheet(); render(); } }]);
   },
   feat(e) { const k = e.dataset.k; S.features = Object.assign({}, S.features); S.features[k] = !F(k); save(); render(); },
+  qsToggle() { V.qsOpen = !V.qsOpen; render(); if (V.qsOpen) setTimeout(() => $('#qs-in') && $('#qs-in').focus(), 30); },
+  qaToggle() { V.qaOpen = !V.qaOpen; render(); if (V.qaOpen) setTimeout(() => $('#qa-in') && $('#qa-in').focus(), 30); },
   setTheme(e) { S.theme = e.dataset.v; save(); render(); },
   addMenu() { openSheet({ type: 'add', k: V.v === 'mjesec' ? V.mSel : V.date }); },
   quickShift(e) { const t = e.dataset.t, p = S.presets[t]; setShift(e.dataset.k, t, p && p.s, p && p.e); render(); toast('Smjena upisana'); },
@@ -965,7 +968,7 @@ function drawSheetKeep(t) { const id = t.id; drawSheet(); if (id) { const n = do
 document.addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target.dataset.form;
-  if (f === 'quickAdd') { const i = $('#qa-in'), v = i.value.trim(); if (!v) { toast('Upiši što dodaješ'); i.focus(); return; } const tm = parseClock($('#qa-tm').value); if (tm === false) { toast('Vrijeme upiši kao npr. 18:30'); $('#qa-tm').focus(); return; } S.items.push({ id: uid(), created: Date.now(), title: v, cat: '', kind: 'stavka', date: V.date, time: tm, dur: '', carry: true, done: false, doneOn: {}, skip: {}, notes: [], rem: null, rep: null }); save(); render(); setTimeout(() => $('#qa-in') && $('#qa-in').focus()); }
+  if (f === 'quickAdd') { const i = $('#qa-in'), v = i.value.trim(); if (!v) { toast('Upiši što dodaješ'); i.focus(); return; } const tm = parseClock($('#qa-tm').value); if (tm === false) { toast('Vrijeme upiši kao npr. 18:30'); $('#qa-tm').focus(); return; } S.items.push({ id: uid(), created: Date.now(), title: v, cat: '', kind: 'stavka', date: V.date, time: tm, dur: '', carry: true, done: false, doneOn: {}, skip: {}, notes: [], rem: null, rep: null }); V.qaOpen = false; save(); render(); toast('Dodano'); }
   if (f === 'quickSit') { const i = $('#qs-in'), v = i.value.trim(); if (!v) return; S.items.push({ id: uid(), created: Date.now(), title: v, cat: 'sitnice', kind: 'sitnica', date: null, time: '', dur: '', carry: false, done: false, doneOn: {}, skip: {}, notes: [], rem: null, rep: null }); save(); render(); setTimeout(() => $('#qs-in') && $('#qs-in').focus()); }
   if (f === 'detNote') { const i = $('#dn-in'), v = i.value.trim(); if (!v) return; const it = S.items.find(x => x.id === SH.id); it.notes.push({ id: uid(), t: v, d: false }); save(); drawSheet(); render(); setTimeout(() => $('#dn-in') && $('#dn-in').focus()); }
 });
