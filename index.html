@@ -211,6 +211,23 @@ textarea.inp{height:auto;min-height:70px;padding:10px 14px}
 .wel li{display:flex;gap:14px;align-items:center;padding:13px 4px;border-bottom:var(--hair) solid var(--line);font-size:15px}
 .wel li svg{flex-shrink:0;color:var(--ol)}
 .wel .go{min-height:50px;padding:0 46px;border-radius:25px;background:var(--ink);color:var(--bg);font-size:16px;font-weight:500}
+.settings{display:flex;flex-direction:column;gap:10px}
+.settings .card{padding:12px 14px;gap:6px;border-radius:14px}
+.settings .card h2{font-size:17px;font-weight:600}
+.settings .card p{font-size:12.5px;line-height:1.4}
+.settings .themes{display:grid;grid-template-columns:repeat(8,1fr);gap:2px}
+.settings .themes button{min-width:0;font-size:9px;gap:3px}
+.settings .themes i{width:28px;height:28px}
+.settings .opt.big{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.settings .opt.big button{min-height:34px;padding:4px 2px;text-align:center;border-radius:17px;font-size:13px}
+.settings .opt.big button small{display:none}
+.settings .prow{gap:4px;padding:6px 0}
+.settings .tog{min-height:36px}
+.settings .lrow{min-height:40px}
+.settings .btn{min-height:38px;font-size:13.5px}
+.settings .inp{height:38px;font-size:15px;padding:0 10px}
+.settings .ib{width:34px;height:34px}
+.settings .tm{display:flex;align-items:center;gap:6px}.settings .tm .inp{flex:1}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -564,21 +581,21 @@ function viewMonth() {
 }
 
 function viewSettings() {
-  let h = `<div class="top"><div><div class="sub">Sve po tvom</div><h1>Postavke</h1></div></div>`;
+  let h = `<div class="top"><div><div class="sub">Sve po tvom</div><h1>Postavke</h1></div></div><div class="settings">`;
   h += `<div class="card"><h2>Pozadina</h2><div class="themes">${THEMES.map(t => `<button class="${(S.theme || 'krem') === t[0] ? 'on' : ''}" data-act="setTheme" data-v="${t[0]}" aria-pressed="${(S.theme || 'krem') === t[0]}"><i style="--c:${t[2]}"></i>${t[1]}</button>`).join('')}</div></div>`;
   h += `<div class="card"><h2>Font</h2><div class="opt big">${APPFONTS.map(f => `<button class="${(S.font || 'Quicksand') === f[0] ? 'on' : ''}" data-act="setFont" data-v="${f[0]}" style="font-family:${f[0]}">${f[1]}<small>${f[2]}</small></button>`).join('')}</div></div>`;
   const feat = (k, title, desc, note) => `<div class="prow" style="border-bottom:var(--hair) solid var(--line)">${tog(F(k), 'feat', '<span style="font-weight:600">' + title + '</span>', 'data-k="' + k + '"')}<p>${desc}</p>${note && !F(k) ? `<p style="font-style:italic">${note}</p>` : ''}</div>`;
-  h += `<div class="card"><h2>Funkcije</h2><p>Uključi samo ono što koristiš. Isključivanjem se ništa ne briše: kad je ponovno uključiš, sve je opet tu.</p>
-${feat('smjene', 'Smjene', 'Dan se slaže oko tvoje smjene. Smjenu upišeš jednim dodirom, a obaveze se poredaju prije, za vrijeme i poslije nje. Naziv i vrijeme smjene vide se i u tjednu i u mjesecu.', 'Isključeno: smjene se ne prikazuju nigdje, a dan je običan popis obaveza.')}
-${feat('rodjendani', 'Rođendani', 'Rođendan upišeš jednom (ime, dan i mjesec) i sam se ponavlja svake godine dok ga ne obrišeš. Na taj dan vidi se natpis i ružičasta točka, a može te i podsjetiti dan prije.', 'Isključeno: rođendani se ne prikazuju i ne podsjećaju.')}
-${feat('ponavljanje', 'Ponavljajući događaji', 'Za ono što se ponavlja, npr. trening utorkom i četvrtkom. Kod unosa odabereš "Ponavlja se", pa dane u tjednu, svakih koliko tjedana i koliko puta (ili do daljnjeg).', 'Isključeno: novi događaji se ne mogu ponavljati, a već upisana ponavljanja ostaju u kalendaru.')}
-${feat('sitnice', 'Sitnice', 'Male stvari bez dana i vremena, npr. kupiti baterije. Stoje skroz dolje u danu i vide se svaki dan dok ih ne označiš kao gotove. Upisuješ ih brzo, samo tekstom.', 'Isključeno: dio Sitnice se ne prikazuje, a već upisane sitnice čekaju dok je ponovno ne uključiš.')}</div>`;
+  h += `<div class="card"><h2>Funkcije</h2><p>Uključi samo ono što koristiš. Isključivanjem se ništa ne briše.</p>
+${feat('smjene', 'Smjene', 'Smjenu upišeš jednim dodirom, a dan se složi oko nje. Vidi se i u tjednu i u mjesecu.', 'Isključeno: smjene se ne prikazuju nigdje, a dan je običan popis obaveza.')}
+${feat('rodjendani', 'Rođendani', 'Upišeš jednom i ponavlja se svake godine. Na taj dan vidi se ružičasta točka, a može te podsjetiti dan prije.', 'Isključeno: rođendani se ne prikazuju i ne podsjećaju.')}
+${feat('ponavljanje', 'Ponavljajući događaji', 'Npr. trening utorkom i četvrtkom. Kod unosa odabereš "Ponavlja se", dane, razmak u tjednima i koliko puta.', 'Isključeno: novi događaji se ne mogu ponavljati, a već upisana ponavljanja ostaju u kalendaru.')}
+${feat('sitnice', 'Sitnice', 'Male stvari bez dana i vremena, npr. kupiti baterije. Stoje na dnu dana dok ih ne označiš kao gotove.', 'Isključeno: dio Sitnice se ne prikazuje, a već upisane sitnice čekaju dok je ponovno ne uključiš.')}</div>`;
   h += `<div class="card"><h2>Kategorije</h2><p>Boja, izgled, font i ime. Možeš ih mijenjati, dodavati i brisati.</p>`;
   for (const c of S.cats) h += `<button class="lrow" data-act="catSheet" data-id="${c.id}"><span class="box${c.look === 'krug' ? ' round' : ''}" style="--c:${c.color};${c.look === 'puna' ? 'background:' + c.color : ''}"></span><span class="nm" style="font-family:${ff(c.font)}">${esc(c.name)}</span><span class="sub">uredi ›</span></button>`;
   h += `<button class="btn wide" data-act="catSheet" data-id="">+ Nova kategorija</button></div>`;
   if (F('smjene')) {
-  h += `<div class="card"><h2>Smjene</h2><p>Naziv, vrijeme i broj smjena mijenjaš kad god treba. Promjena vrijedi za sve dane koji nemaju svoje posebno vrijeme.</p>`;
-  for (const p of S.presetOrder) h += `<div class="prow"><div style="display:flex;gap:8px;align-items:center"><input class="inp" data-pre="${p}" data-f="name" value="${esc(S.presets[p].name)}" aria-label="Naziv smjene"><button class="ib" data-act="preDel" data-id="${p}" aria-label="Obriši smjenu ${esc(S.presets[p].name)}">${IC.x}</button></div><div class="two"><div class="fl"><label>Od</label><input class="inp" type="time" data-pre="${p}" data-f="s" value="${S.presets[p].s}" aria-label="${esc(S.presets[p].name)} od"></div><div class="fl"><label>Do</label><input class="inp" type="time" data-pre="${p}" data-f="e" value="${S.presets[p].e}" aria-label="${esc(S.presets[p].name)} do"></div></div></div>`;
+  h += `<div class="card"><h2>Smjene</h2><p>Naziv, vrijeme i broj smjena mijenjaš kad god treba.</p>`;
+  for (const p of S.presetOrder) h += `<div class="prow"><div style="display:flex;gap:8px;align-items:center"><input class="inp" data-pre="${p}" data-f="name" value="${esc(S.presets[p].name)}" aria-label="Naziv smjene"><button class="ib" data-act="preDel" data-id="${p}" aria-label="Obriši smjenu ${esc(S.presets[p].name)}">${IC.x}</button></div><div class="tm"><input class="inp" type="time" data-pre="${p}" data-f="s" value="${S.presets[p].s}" aria-label="${esc(S.presets[p].name)} od"><span style="color:var(--mut)">–</span><input class="inp" type="time" data-pre="${p}" data-f="e" value="${S.presets[p].e}" aria-label="${esc(S.presets[p].name)} do"></div></div>`;
   h += `<button class="btn wide" data-act="preAdd" style="margin-top:6px">+ Dodaj smjenu</button>`;
   h += `<div class="lrow"><span class="nm">Dan mi počinje u</span><input type="time" data-set="dayStart" value="${S.dayStart}" aria-label="Dan počinje u"></div></div>`;
   }
@@ -588,11 +605,11 @@ ${feat('sitnice', 'Sitnice', 'Male stvari bez dana i vremena, npr. kupiti bateri
   h += bds.length ? bds.map(b => `<button class="lrow" data-act="bdSheet" data-id="${b.id}"><span style="color:var(--pink)">${IC.cake}</span><span class="nm">${esc(b.name)}</span><span class="sub">${b.d}. ${MJG[b.m - 1]} ›</span></button>`).join('') : '<p>Još nema rođendana.</p>';
   h += `<button class="btn wide" data-act="bdSheet">+ Rođendan</button></div>`;
   }
-  h += `<div class="card"><h2>Podsjetnici</h2><p>Zvuk zazvoni kad je organizator otvoren na ekranu. Kad je zatvoren, mobitel ga može uspavati pa podsjetnik ne stigne na vrijeme. Za stvari koje ni slučajno ne smiješ propustiti, postavi i obični alarm na mobitelu.</p>
+  h += `<div class="card"><h2>Podsjetnici</h2><p>Zvuk zazvoni kad je aplikacija otvorena. Kad je zatvorena, podsjetnik može zakasniti, pa za važne stvari postavi i obični alarm na mobitelu.</p>
 <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="testSound" data-s="zvono">▶ Isprobaj zvuk</button>${('Notification' in window) && !inClaude ? `<button class="btn" data-act="askNotif">${Notification.permission === 'granted' ? 'Obavijesti su uključene' : 'Uključi obavijesti'}</button>` : ''}</div></div>`;
   h += `<div class="card"><h2>Sigurnosna kopija</h2><p>${inClaude ? 'Ovdje u Claudeu podaci se spremaju u tvoj Claude račun.' : 'Podaci su spremljeni samo na ovom mobitelu.'} Jednom tjedno spremi kopiju (npr. na OneDrive), da ništa ne izgubiš ako se mobitel pokvari ili izgubi.</p>
 <button class="btn brown wide" data-act="exportData">Spremi kopiju</button><button class="btn wide" data-act="importData">Vrati podatke iz kopije</button>${S.lastBackup ? `<p>Zadnja kopija: ${shortDate(S.lastBackup)}</p>` : ''}</div>`;
-  h += `<p class="hint">OrganizeMe · verzija 1.2 · <button data-act="welcome" style="text-decoration:underline;color:inherit;font-size:inherit">Prikaži dobrodošlicu</button></p>`;
+  h += `<p class="hint">OrganizeMe · verzija 1.2 · <button data-act="welcome" style="text-decoration:underline;color:inherit;font-size:inherit">Prikaži dobrodošlicu</button></p></div>`;
   return h;
 }
 
