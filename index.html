@@ -361,6 +361,7 @@ function fresh() {
 }
 function normalize(s) {
   const f = fresh();
+  if (!s) { f.presets = {}; f.presetOrder = []; } // fresh install: no shifts until the user adds her own
   s = Object.assign(f, s || {});
   if (!Array.isArray(s.presetOrder)) { s.presetOrder = ['prva', 'druga', 'cijeli']; for (const k of s.presetOrder) s.presets[k] = Object.assign(fresh().presets[k], s.presets[k] || {}); }
   s.presetOrder = s.presetOrder.filter(k => s.presets[k]);
@@ -510,7 +511,7 @@ function viewDay() {
   for (const b of shownBd(k)) h += `<div class="banner bd">${IC.cake}Rođendan: ${esc(b.name)}${b.y ? ' (' + (parse(k).getFullYear() - b.y) + '.)' : ''}</div>`;
   const shiftCard = (sh && sh.t !== 'slobodan') ? `<div class="shift"><div><div class="l">${esc(sh.name)}</div><div class="t">${hhmm(sh.s)} – ${hhmm(sh.e)}</div></div><button class="b" data-act="shiftSheet" data-k="${k}">Promijeni</button></div>` : '';
   if (sh && sh.t === 'slobodan') h += `<div class="shift free"><div><div class="l">Danas ne radiš</div><div class="t">Slobodan dan</div></div><button class="b" data-act="shiftSheet" data-k="${k}">Promijeni</button></div>`;
-  else if (!sh && F('smjene')) h += `<div class="noshift"><div class="l">KOJA JE SMJENA ${k === t ? 'DANAS' : 'TAJ DAN'}?</div><div class="qs">${S.presetOrder.map(p => `<button data-act="quickShift" data-k="${k}" data-t="${p}">${esc(S.presets[p].name)}<small>${hhmm(S.presets[p].s)}–${hhmm(S.presets[p].e)}</small></button>`).join('')}<button class="fr" data-act="quickShift" data-k="${k}" data-t="slobodan">Slobodan dan</button><button data-act="shiftSheet" data-k="${k}" data-t="posebna">Posebna…</button></div></div>`;
+  else if (!sh && F('smjene')) h += `<div class="noshift"><div class="l">KOJA JE SMJENA ${k === t ? 'DANAS' : 'TAJ DAN'}?</div>${S.presetOrder.length ? '' : '<p class="hint" style="margin:2px 0 8px">Još nemaš svoje smjene. Dodaj ih u <button data-act="go" data-v="prilagodi" style="text-decoration:underline;color:inherit;font-size:inherit;text-transform:none">Postavkama</button> ili upiši posebnu.</p>'}<div class="qs">${S.presetOrder.map(p => `<button data-act="quickShift" data-k="${k}" data-t="${p}">${esc(S.presets[p].name)}<small>${hhmm(S.presets[p].s)}–${hhmm(S.presets[p].e)}</small></button>`).join('')}<button class="fr" data-act="quickShift" data-k="${k}" data-t="slobodan">Slobodan dan</button><button data-act="shiftSheet" data-k="${k}" data-t="posebna">Posebna…</button></div></div>`;
 
   const list = itemsOn(k);
   const untimed = list.filter(o => !o.it.time), timed = list.filter(o => o.it.time);
@@ -615,7 +616,7 @@ ${feat('sitnice', 'Sitnice', 'Male stvari bez dana i vremena, npr. kupiti bateri
   for (const c of S.cats) h += `<button class="lrow" data-act="catSheet" data-id="${c.id}"><span class="box${c.look === 'krug' ? ' round' : ''}" style="--c:${c.color};${c.look === 'puna' ? 'background:' + c.color : ''}"></span><span class="nm" style="font-family:${ff(c.font)}">${esc(c.name)}</span><span class="sub">uredi ›</span></button>`;
   h += `<button class="btn wide" data-act="catSheet" data-id="">+ Nova kategorija</button></div>`;
   if (F('smjene')) {
-  h += `<div class="card"><h2>Smjene</h2><p>Naziv, vrijeme i broj smjena mijenjaš kad god treba.</p>`;
+  h += `<div class="card"><h2>Smjene</h2><p>${S.presetOrder.length ? 'Naziv, vrijeme i broj smjena mijenjaš kad god treba.' : 'Dodaj smjene koje imaš na poslu, npr. jutarnju i popodnevnu, s njihovim vremenom. Kasnije ih upisuješ jednim dodirom.'}</p>`;
   for (const p of S.presetOrder) h += `<div class="prow"><div style="display:flex;gap:8px;align-items:center"><input class="inp" data-pre="${p}" data-f="name" value="${esc(S.presets[p].name)}" aria-label="Naziv smjene"><button class="ib" data-act="preDel" data-id="${p}" aria-label="Obriši smjenu ${esc(S.presets[p].name)}">${IC.x}</button></div><div class="tm"><input class="inp" type="time" data-pre="${p}" data-f="s" value="${S.presets[p].s}" aria-label="${esc(S.presets[p].name)} od"><span style="color:var(--mut)">–</span><input class="inp" type="time" data-pre="${p}" data-f="e" value="${S.presets[p].e}" aria-label="${esc(S.presets[p].name)} do"></div></div>`;
   h += `<button class="btn wide" data-act="preAdd" style="margin-top:6px">+ Dodaj smjenu</button>`;
   h += `<div class="lrow"><span class="nm">Dan mi počinje u</span><input type="time" data-set="dayStart" value="${S.dayStart}" aria-label="Dan počinje u"></div></div>`;
