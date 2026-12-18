@@ -261,7 +261,7 @@ const holidayOn = k => holidays(+k.slice(0, 4))[k] || null;
 /* ================= state ================= */
 const LS = 'organizator.v1';
 const DEF_CATS = [
-  { id: 'smjena', name: 'Smjena', color: '#5F6B2E', look: 'kvadrat', font: 'Manrope', locked: true },
+  { id: 'smjena', name: 'Smjena', color: '#5F6B2E', look: 'kvadrat', font: 'Manrope', sys: true },
   { id: 'rodjendani', name: 'Rođendani', color: '#B0546A', look: 'krug', font: 'Manrope', sys: true },
   { id: 'sitnice', name: 'Sitnice', color: '#6A5C4C', look: 'kvadrat', font: 'Manrope', sys: true }
 ];
@@ -305,7 +305,9 @@ function fresh() {
 function normalize(s) {
   const f = fresh();
   s = Object.assign(f, s || {});
-  for (const k of ['prva', 'druga', 'cijeli']) s.presets[k] = Object.assign(fresh().presets[k], s.presets[k] || {});
+  if (!Array.isArray(s.presetOrder)) { s.presetOrder = ['prva', 'druga', 'cijeli']; for (const k of s.presetOrder) s.presets[k] = Object.assign(fresh().presets[k], s.presets[k] || {}); }
+  s.presetOrder = s.presetOrder.filter(k => s.presets[k]);
+  s.cats.forEach(c => { if (c.id === 'smjena') { delete c.locked; c.sys = true; } });
   for (const c of DEF_CATS) if (!s.cats.find(x => x.id === c.id)) s.cats.push(JSON.parse(JSON.stringify(c)));
   s.items = (s.items || []).map(i => Object.assign({ notes: [], doneOn: {}, skip: {}, carry: true }, i));
   return s;
@@ -448,7 +450,7 @@ function viewDay() {
   for (const b of bdaysOn(k)) h += `<div class="banner bd">${IC.cake}Rođendan: ${esc(b.name)}${b.y ? ' (' + (parse(k).getFullYear() - b.y) + '.)' : ''}</div>`;
   const shiftCard = (sh && sh.t !== 'slobodan') ? `<div class="shift"><div><div class="l">${esc(sh.name)}</div><div class="t">${hhmm(sh.s)} – ${hhmm(sh.e)}</div></div><button class="b" data-act="shiftSheet" data-k="${k}">Promijeni</button></div>` : '';
   if (sh && sh.t === 'slobodan') h += `<div class="shift free"><div><div class="l">Danas ne radiš</div><div class="t">Slobodan dan</div></div><button class="b" data-act="shiftSheet" data-k="${k}">Promijeni</button></div>`;
-  else if (!sh) h += `<div class="noshift"><div class="l">KOJA JE SMJENA ${k === t ? 'DANAS' : 'TAJ DAN'}?</div><div class="qs">${['prva', 'druga', 'cijeli'].map(p => `<button data-act="quickShift" data-k="${k}" data-t="${p}">${esc(S.presets[p].name)}<small>${hhmm(S.presets[p].s)}–${hhmm(S.presets[p].e)}</small></button>`).join('')}<button class="fr" data-act="quickShift" data-k="${k}" data-t="slobodan">Slobodan dan</button><button data-act="shiftSheet" data-k="${k}" data-t="posebna">Posebna…</button></div></div>`;
+  else if (!sh) h += `<div class="noshift"><div class="l">KOJA JE SMJENA ${k === t ? 'DANAS' : 'TAJ DAN'}?</div><div class="qs">${S.presetOrder.map(p => `<button data-act="quickShift" data-k="${k}" data-t="${p}">${esc(S.presets[p].name)}<small>${hhmm(S.presets[p].s)}–${hhmm(S.presets[p].e)}</small></button>`).join('')}<button class="fr" data-act="quickShift" data-k="${k}" data-t="slobodan">Slobodan dan</button><button data-act="shiftSheet" data-k="${k}" data-t="posebna">Posebna…</button></div></div>`;
 
   const list = itemsOn(k);
   const untimed = list.filter(o => !o.it.time), timed = list.filter(o => o.it.time);
@@ -540,11 +542,12 @@ function viewSettings() {
   let h = `<div class="top"><div><div class="sub">Sve po tvom</div><h1>Prilagodi</h1></div></div>`;
   h += `<div class="card"><h2>Pozadina</h2><div class="themes">${THEMES.map(t => `<button class="${(S.theme || 'krem') === t[0] ? 'on' : ''}" data-act="setTheme" data-v="${t[0]}" aria-pressed="${(S.theme || 'krem') === t[0]}"><i style="--c:${t[2]}"></i>${t[1]}</button>`).join('')}</div></div>`;
   h += `<div class="card"><h2>Font</h2><div class="opt big">${APPFONTS.map(f => `<button class="${(S.font || 'Quicksand') === f[0] ? 'on' : ''}" data-act="setFont" data-v="${f[0]}" style="font-family:${f[0]}">${f[1]}<small>${f[2]}</small></button>`).join('')}</div></div>`;
-  h += `<div class="card"><h2>Kategorije</h2><p>Boja, izgled, font i ime. Smjena je stalna, ostale možeš mijenjati, dodavati i brisati.</p>`;
-  for (const c of S.cats) h += `<button class="lrow" data-act="catSheet" data-id="${c.id}"><span class="box${c.look === 'krug' ? ' round' : ''}" style="--c:${c.color};${c.look === 'puna' ? 'background:' + c.color : ''}"></span><span class="nm" style="font-family:${ff(c.font)}">${esc(c.name)}</span><span class="sub">${c.locked ? 'stalna' : 'uredi'} ›</span></button>`;
+  h += `<div class="card"><h2>Kategorije</h2><p>Boja, izgled, font i ime. Možeš ih mijenjati, dodavati i brisati.</p>`;
+  for (const c of S.cats) h += `<button class="lrow" data-act="catSheet" data-id="${c.id}"><span class="box${c.look === 'krug' ? ' round' : ''}" style="--c:${c.color};${c.look === 'puna' ? 'background:' + c.color : ''}"></span><span class="nm" style="font-family:${ff(c.font)}">${esc(c.name)}</span><span class="sub">uredi ›</span></button>`;
   h += `<button class="btn wide" data-act="catSheet" data-id="">+ Nova kategorija</button></div>`;
-  h += `<div class="card"><h2>Smjene</h2><p>Vremena se mogu mijenjati kad god treba. Vrijede za sve dane koji nemaju svoje posebno vrijeme.</p>`;
-  for (const p of ['prva', 'druga', 'cijeli']) h += `<div class="prow"><input class="inp" data-pre="${p}" data-f="name" value="${esc(S.presets[p].name)}" aria-label="Ime smjene"><div class="two"><div class="fl"><label>Od</label><input class="inp" type="time" data-pre="${p}" data-f="s" value="${S.presets[p].s}" aria-label="${esc(S.presets[p].name)} od"></div><div class="fl"><label>Do</label><input class="inp" type="time" data-pre="${p}" data-f="e" value="${S.presets[p].e}" aria-label="${esc(S.presets[p].name)} do"></div></div></div>`;
+  h += `<div class="card"><h2>Smjene</h2><p>Naziv, vrijeme i broj smjena mijenjaš kad god treba. Promjena vrijedi za sve dane koji nemaju svoje posebno vrijeme.</p>`;
+  for (const p of S.presetOrder) h += `<div class="prow"><div style="display:flex;gap:8px;align-items:center"><input class="inp" data-pre="${p}" data-f="name" value="${esc(S.presets[p].name)}" aria-label="Naziv smjene"><button class="ib" data-act="preDel" data-id="${p}" aria-label="Obriši smjenu ${esc(S.presets[p].name)}">${IC.x}</button></div><div class="two"><div class="fl"><label>Od</label><input class="inp" type="time" data-pre="${p}" data-f="s" value="${S.presets[p].s}" aria-label="${esc(S.presets[p].name)} od"></div><div class="fl"><label>Do</label><input class="inp" type="time" data-pre="${p}" data-f="e" value="${S.presets[p].e}" aria-label="${esc(S.presets[p].name)} do"></div></div></div>`;
+  h += `<button class="btn wide" data-act="preAdd" style="margin-top:6px">+ Dodaj smjenu</button>`;
   h += `<div class="lrow"><span class="nm">Dan mi počinje u</span><input type="time" data-set="dayStart" value="${S.dayStart}" aria-label="Dan počinje u"></div></div>`;
   h += `<div class="card"><h2>Rođendani</h2>`;
   const bds = [...S.bdays].sort((a, b) => (a.m - b.m) || (a.d - b.d));
@@ -567,7 +570,7 @@ const snap = () => ({ v: V.v, date: V.date, mAnchor: V.mAnchor, mSel: V.mSel });
 const hPush = st => { try { history.pushState(st, ''); } catch (e) {} };
 const hReplace = st => { try { history.replaceState(st, ''); } catch (e) {} };
 function nav() { if (SH) { closeSheet('nav'); hReplace(snap()); } else hPush(snap()); remView(); render(); }
-function openSheet(obj, noPush) { if (!SH && !noPush) hPush(Object.assign(snap(), { sheet: 1 })); SH = obj; drawSheet(); ov.classList.add('on'); ov.classList.toggle('center', !!obj.center); }
+function openSheet(obj, noPush) { if (!SH && !noPush) hPush(Object.assign(snap(), { sheet: 1 })); SH = obj; ov.classList.add('on'); ov.classList.toggle('center', !!obj.center); drawSheet(); }
 function closeSheet(how) {
   const was = !!SH; SH = null; ov.classList.remove('on', 'center'); ov.innerHTML = ''; stopSound();
   if (was && how !== 'pop' && how !== 'nav' && history.state && history.state.sheet) { ignorePop = true; history.back(); }
@@ -618,7 +621,7 @@ function shShift() {
   const P = S.presets;
   const btn = (t, label, sub, cls) => `<button class="${cls}${SH.t === t ? ' on' : ''}" data-act="shT" data-t="${t}">${label}<small>${sub}</small></button>`;
   let h = `<div class="sheet" role="dialog" aria-label="Smjena">${hd('Smjena za dan')}<p class="hint" style="font-weight:500;color:var(--ink)">${longDate(k)}</p><div class="wkstrip" id="strip">${strip}</div>
-<div class="opt big">${btn('prva', esc(P.prva.name), hhmm(P.prva.s) + '–' + hhmm(P.prva.e), 'sh')}${btn('druga', esc(P.druga.name), hhmm(P.druga.s) + '–' + hhmm(P.druga.e), 'sh')}${btn('cijeli', esc(P.cijeli.name), hhmm(P.cijeli.s) + '–' + hhmm(P.cijeli.e), 'sh')}${btn('slobodan', 'Slobodan dan', 'ne radim', 'fr')}${btn('posebna', 'Posebna smjena', 'svoje vrijeme', 'sh')}</div>`;
+<div class="opt big">${S.presetOrder.map(p => btn(p, esc(P[p].name), hhmm(P[p].s) + '–' + hhmm(P[p].e), 'sh')).join('')}${btn('slobodan', 'Slobodan dan', 'ne radim', 'fr')}${btn('posebna', 'Posebna smjena', 'svoje vrijeme', 'sh')}</div>`;
   if (SH.t && SH.t !== 'slobodan') {
     h += `<div class="two"><div class="fl"><label for="sh-s">Od</label><input class="inp" type="time" id="sh-s" data-f="s" value="${SH.s || ''}"></div><div class="fl"><label for="sh-e">Do</label><input class="inp" type="time" id="sh-e" data-f="e" value="${SH.e || ''}"></div></div>`;
     const p = P[SH.t];
@@ -707,7 +710,7 @@ function shCat() {
   let h = `<div class="sheet" role="dialog" aria-label="Kategorija">${hd(SH.isNew ? 'Nova kategorija' : 'Uredi kategoriju', 'Odustani')}
 <div class="prev" style="display:flex;align-items:center;gap:12px;${d.look === 'puna' ? 'background:' + d.color + '22' : ''}"><span class="box${d.look === 'krug' ? ' round' : ''}" style="--c:${d.color}"></span><span style="flex:1;font-weight:500;font-family:${ff(d.font)};font-size:16px">Primjer stavke</span>${d.look === 'oznaka' ? `<span class="tag" style="--c:${d.color}">${esc(d.name || 'Ime')}</span>` : `<span class="sub">${esc(d.name)}</span>`}</div>
 <div class="fl"><label for="ct-n">Ime</label><input class="inp" id="ct-n" data-f="name" value="${esc(d.name)}" ${locked ? 'disabled' : ''} placeholder="npr. Posao, Hobi, Kućanski poslovi"></div>`;
-  if (locked) h += `<p class="hint">Smjena je stalna stavka: po njoj se slaže cijeli organizator, pa joj se ime ne mijenja i ne može se obrisati. Boju, izgled i font možeš birati.</p>`;
+  if (SH.id === 'smjena') h += `<p class="hint">Ime, boju, izgled i font možeš mijenjati. Ova se kategorija ne briše jer se po njoj slaže cijeli organizator. Same smjene (naziv, vrijeme, koliko ih ima) uređuješ u Prilagodi pod Smjene.</p>`;
   h += `<div class="fl"><span class="lab">Boja</span><div class="sw">${COLORS.map(c => `<button class="${d.color === c ? 'on' : ''}" style="--c:${c}" data-act="ctColor" data-v="${c}" aria-label="Boja ${c}"></button>`).join('')}<input type="color" data-f="color" value="${d.color}" aria-label="Bilo koja boja"></div></div>
 <div class="fl"><span class="lab">Izgled</span><div class="opt">${LOOKS.map(([v, l]) => `<button class="${d.look === v ? 'on' : ''}" data-act="ctLook" data-v="${v}">${l}</button>`).join('')}</div></div>
 <div class="fl"><span class="lab">Font</span><div class="opt">${FONTS.map(([v, l]) => `<button class="${d.font === v ? 'on' : ''}" data-act="ctFont" data-v="${v}" style="font-family:${ff(v)}">${l}</button>`).join('')}</div></div>
@@ -785,6 +788,15 @@ const A = {
   mSel(e) { V.mSel = V.date = e.dataset.k; hReplace(snap()); render(); },
   close() { closeSheet(); },
   setFont(e) { S.font = e.dataset.v; save(); render(); },
+  preAdd() { const id = 'p' + uid(); S.presets[id] = { name: 'Nova smjena', s: '09:00', e: '17:00' }; S.presetOrder.push(id); save(); render(); setTimeout(() => { const i = document.querySelector(`[data-pre="${id}"][data-f=name]`); if (i) { i.focus(); i.select(); } }, 50); },
+  preDel(e) {
+    const id = e.dataset.id, p = S.presets[id]; if (!p) return;
+    if (S.presetOrder.length <= 1) { toast('Mora ostati barem jedna smjena'); return; }
+    const n = Object.values(S.shifts).filter(r => r.t === id).length;
+    confirmBox('Obrisati smjenu "' + p.name + '"?', n ? `Već upisani dani (${n}) ostaju, kao posebna smjena s istim vremenom.` : '', [{ label: 'Obriši', cls: 'danger', fn: () => {
+      for (const k in S.shifts) { const r = S.shifts[k]; if (r.t === id) S.shifts[k] = { t: 'posebna', s: r.s || p.s, e: r.e || p.e, n: p.name }; }
+      delete S.presets[id]; S.presetOrder = S.presetOrder.filter(x => x !== id); save(); closeSheet(); render(); } }]);
+  },
   setTheme(e) { S.theme = e.dataset.v; save(); render(); },
   addMenu() { openSheet({ type: 'add', k: V.v === 'mjesec' ? V.mSel : V.date }); },
   quickShift(e) { const t = e.dataset.t, p = S.presets[t]; setShift(e.dataset.k, t, p && p.s, p && p.e); render(); toast('Smjena upisana'); },
