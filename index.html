@@ -68,6 +68,12 @@ h1{margin:2px 0 0;font-size:30px;font-weight:800;letter-spacing:-.5px;line-heigh
 .sit .sbtn{width:34px;height:40px;display:grid;place-items:center}
 .sit.done span.tx{text-decoration:line-through;color:var(--mut)}
 .qa{display:flex;gap:8px}
+.qa2{display:flex;flex-direction:column;gap:8px}
+.clock{flex:1;display:flex;align-items:center;gap:8px;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--ink);color:#E3E5C9;padding:0 14px}
+.clock svg{width:18px;height:18px;flex-shrink:0}
+.qa .clock input{flex:1;height:44px;border:0;background:transparent;color:#E3E5C9;font-size:24px;font-weight:800;letter-spacing:3px;font-variant-numeric:tabular-nums;padding:0}
+.qa .clock input::placeholder{color:#8A8F6A}
+.qa .clock input:focus-visible{outline:none}.clock:focus-within{outline:3px solid var(--ol);outline-offset:2px}
 .qa input{flex:1;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
 .qa button{height:46px;padding:0 16px;border-radius:14px;background:var(--ink);color:#fff;font-weight:700}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(12px + env(safe-area-inset-bottom));z-index:5}
@@ -424,7 +430,7 @@ function viewDay() {
   } else {
     h += `<div class="sec"><div class="sech"><span>${sh ? 'Plan za slobodan dan' : 'Plan dana'}</span><span>${list.length || ''}</span></div>${list.length ? list.map(itemRow).join('') : '<div class="empty">Još nema ničega za ovaj dan.</div>'}</div>`;
   }
-  h += `<form class="qa" data-form="quickAdd"><input id="qa-in" placeholder="Brzo dodaj za ovaj dan…" aria-label="Brzo dodaj zadatak za ovaj dan" autocomplete="off"><button type="submit">Dodaj</button></form>`;
+  h += `<form class="qa2" data-form="quickAdd"><input id="qa-in" class="inp" placeholder="Brzo dodaj za ovaj dan…" aria-label="Brzo dodaj za ovaj dan" autocomplete="off"><div class="qa"><label class="clock" for="qa-tm">${IC.clock}<input id="qa-tm" inputmode="numeric" maxlength="5" placeholder="--:--" aria-label="Vrijeme, npr. 18:30 (nije obavezno)" autocomplete="off"></label><button type="submit">Dodaj</button></div></form>`;
 
   const sits = S.items.filter(i => i.kind === 'sitnica' && (!i.done || i.doneDate === k));
   h += `<div class="sec"><div class="sech"><span>Sitnice · bez vremena i dana</span><span>${sits.filter(i => !i.done).length}</span></div><div class="chips">`;
@@ -853,8 +859,15 @@ document.addEventListener('click', e => {
   if (el && A[el.dataset.act]) { e.preventDefault(); A[el.dataset.act](el); return; }
   if (e.target === ov && SH && SH.type !== 'alarm') closeSheet();
 });
+function parseClock(v) {
+  v = (v || '').trim(); if (!v) return '';
+  const d = v.replace(/\D/g, ''); if (!d || d.length > 4) return false;
+  const h = +(d.length <= 2 ? d : d.slice(0, d.length - 2)), mi = d.length <= 2 ? 0 : +d.slice(-2); if (h > 23 || mi > 59) return false;
+  return pad(h) + ':' + pad(mi);
+}
 document.addEventListener('input', e => {
   const t = e.target;
+  if (t.id === 'qa-tm') { const dg = t.value.replace(/\D/g, '').slice(0, 4); t.value = dg.length > 2 ? dg.slice(0, dg.length - 2) + ':' + dg.slice(-2) : dg; return; }
   if (t.dataset.pre) { const p = S.presets[t.dataset.pre]; if (t.value || t.dataset.f === 'name') { p[t.dataset.f] = t.value; save(); } return; }
   if (t.dataset.set) { if (t.value) { S[t.dataset.set] = t.value; save(); } return; }
   if (!SH || !t.dataset.f) return;
@@ -872,7 +885,7 @@ function drawSheetKeep(t) { const id = t.id; drawSheet(); if (id) { const n = do
 document.addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target.dataset.form;
-  if (f === 'quickAdd') { const i = $('#qa-in'), v = i.value.trim(); if (!v) return; S.items.push({ id: uid(), created: Date.now(), title: v, cat: '', kind: 'stavka', date: V.date, time: '', dur: '', carry: true, done: false, doneOn: {}, skip: {}, notes: [], rem: null, rep: null }); save(); render(); setTimeout(() => $('#qa-in') && $('#qa-in').focus()); }
+  if (f === 'quickAdd') { const i = $('#qa-in'), v = i.value.trim(); if (!v) { toast('Upiši što dodaješ'); i.focus(); return; } const tm = parseClock($('#qa-tm').value); if (tm === false) { toast('Vrijeme upiši kao npr. 18:30'); $('#qa-tm').focus(); return; } S.items.push({ id: uid(), created: Date.now(), title: v, cat: '', kind: 'stavka', date: V.date, time: tm, dur: '', carry: true, done: false, doneOn: {}, skip: {}, notes: [], rem: null, rep: null }); save(); render(); setTimeout(() => $('#qa-in') && $('#qa-in').focus()); }
   if (f === 'quickSit') { const i = $('#qs-in'), v = i.value.trim(); if (!v) return; S.items.push({ id: uid(), created: Date.now(), title: v, cat: 'sitnice', kind: 'sitnica', date: null, time: '', dur: '', carry: false, done: false, doneOn: {}, skip: {}, notes: [], rem: null, rep: null }); save(); render(); setTimeout(() => $('#qs-in') && $('#qs-in').focus()); }
   if (f === 'detNote') { const i = $('#dn-in'), v = i.value.trim(); if (!v) return; const it = S.items.find(x => x.id === SH.id); it.notes.push({ id: uid(), t: v, d: false }); save(); drawSheet(); render(); setTimeout(() => $('#dn-in') && $('#dn-in').focus()); }
 });
