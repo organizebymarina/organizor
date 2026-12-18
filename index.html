@@ -584,7 +584,7 @@ function viewMonth() {
     const list = itemsOn(k), sh = shownShift(k), hol = holidayOn(k), bd = shownBd(k);
     const dots = [...new Set(list.map(o => catOf(o.it.cat).color))].slice(0, 4).map(c => `<i style="--c:${c}"></i>`).join('') + (bd.length ? '<i style="--c:var(--pink)"></i>' : '');
     let st = '';
-    if (sh) st = sh.t === 'slobodan' ? '<span class="st fr">Slobodno</span>' : `<span class="sn">${esc(shortName(sh.name))}</span><span class="st">${shortT(sh.s)}–${shortT(sh.e)}</span>`;
+    if (sh) st = sh.t === 'slobodan' ? '<span class="st fr">Slobodno</span>' : `<span class="sn">${esc(shortName(sh.name))}</span>`;
     const lbl = `${d.getDate()}. ${MJG[d.getMonth()]}${hol ? ', ' + hol : ''}${sh ? ', ' + sh.name : ''}${list.length ? ', događaja: ' + list.length : ''}`;
     h += `<button class="mc${i % 7 === 6 ? ' sun' : ''}${out ? ' out' : ''}${k === t ? ' today' : ''}${k === V.mSel ? ' sel' : ''}" data-act="mSel" data-k="${k}" aria-label="${esc(lbl)}"><span class="n${hol || i % 7 === 6 ? ' h' : ''}">${d.getDate()}</span>${st}<span class="dots">${dots}</span>${list.some(o => hasNotes(o.it)) ? `<span class="ni">${IC.note.replace('14', '10').replace('14', '10')}</span>` : ''}</button>`;
   }
