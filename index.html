@@ -49,6 +49,7 @@ h1,h2,.wr .dn,.mc .n,.wkstrip b{font-variant-numeric:lining-nums;font-feature-se
 .sec{display:flex;flex-direction:column;gap:0}
 .sec .chips{margin-bottom:8px}
 .mini{width:30px;height:30px;border-radius:50%;border:var(--hair) solid var(--line);font-size:17px;line-height:1;color:var(--ink);display:grid;place-items:center;margin:-8px 0}
+.mpick{position:relative;display:block;width:max-content;cursor:pointer}.mpick select{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}.mpick h1{display:inline}.car{font-size:.45em;color:var(--mut);vertical-align:middle;margin-left:2px}.sub .car{font-size:.8em}
 .sitsec{margin-top:auto;padding-top:18px}
 .sitsec .sech{color:var(--ink);font-weight:700;font-size:13.5px}.sec>.qa{margin-bottom:8px}
 .sec>.shift,.sec>.it{margin-bottom:8px}
@@ -526,7 +527,8 @@ function legend() {
 function viewMonth() {
   const [y, mo] = V.mAnchor.split('-').map(Number), t = today();
   const first = keyOf(new Date(y, mo - 1, 1)), start = weekStart(first);
-  let h = `<div class="top"><div><div class="sub">${y}.</div><h1>${MJ[mo - 1]}</h1></div><div class="arrows">${V.mAnchor !== t.slice(0, 7) ? '<button class="pill" data-act="monthGo" data-n="0">Danas</button>' : ''}<button class="ib" data-act="monthGo" data-n="-1" aria-label="Prethodni mjesec">${IC.left}</button><button class="ib" data-act="monthGo" data-n="1" aria-label="Sljedeći mjesec">${IC.right}</button></div></div>`;
+  const cy = +t.slice(0, 4), yrs = []; for (let yy = Math.min(cy - 5, y); yy <= Math.max(cy + 10, y); yy++) yrs.push(yy);
+  let h = `<div class="top"><div><label class="mpick sub">${y}. <span class="car">▾</span><select data-mpick="y" aria-label="Odaberi godinu">${yrs.map(yy => `<option value="${yy}"${yy === y ? ' selected' : ''}>${yy}.</option>`).join('')}</select></label><label class="mpick"><h1>${MJ[mo - 1]} <span class="car">▾</span></h1><select data-mpick="m" aria-label="Odaberi mjesec">${MJ.map((n, i) => `<option value="${i + 1}"${i + 1 === mo ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div><div class="arrows">${V.mAnchor !== t.slice(0, 7) ? '<button class="pill" data-act="monthGo" data-n="0">Danas</button>' : ''}<button class="ib" data-act="monthGo" data-n="-1" aria-label="Prethodni mjesec">${IC.left}</button><button class="ib" data-act="monthGo" data-n="1" aria-label="Sljedeći mjesec">${IC.right}</button></div></div>`;
   h += '<div class="mg">' + DK.map((d, i) => `<div class="mh${i === 6 ? ' s' : ''}">${d}</div>`).join('');
   const weeks = Math.ceil((diffDays(start, first) + new Date(y, mo, 0).getDate()) / 7);
   for (let i = 0; i < weeks * 7; i++) {
@@ -986,7 +988,7 @@ document.addEventListener('input', e => {
   if (SH.type === 'cat' && (f === 'color' || f === 'name')) { const p = ov.querySelector('.prev'); if (p) { /* light refresh */ } }
   if (SH.type === 'item' && f === 'time' && !!t.value !== !!ov.querySelector('[data-act=clrTime]')) drawSheetKeep(t);
 });
-document.addEventListener('change', e => { if (SH && SH.type === 'cat' && e.target.dataset.f) drawSheetKeep(e.target); if (e.target.dataset.pre || e.target.dataset.set) render(); });
+document.addEventListener('change', e => { if (e.target.dataset.mpick) { let [yy, mm] = V.mAnchor.split('-').map(Number); if (e.target.dataset.mpick === 'y') yy = +e.target.value; else mm = +e.target.value; V.mAnchor = yy + '-' + String(mm).padStart(2, '0'); V.mSel = V.mAnchor + '-01'; V.date = V.mSel; nav(); return; } if (SH && SH.type === 'cat' && e.target.dataset.f) drawSheetKeep(e.target); if (e.target.dataset.pre || e.target.dataset.set) render(); });
 function drawSheetKeep(t) { const id = t.id; drawSheet(); if (id) { const n = document.getElementById(id); if (n && n !== document.activeElement && n.type !== 'time' && n.type !== 'date') { n.focus(); } } }
 document.addEventListener('submit', e => {
   e.preventDefault();
