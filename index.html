@@ -586,7 +586,7 @@ function viewSettings() {
   h += `<div class="card"><h2>Font</h2><div class="opt big">${APPFONTS.map(f => `<button class="${(S.font || 'Quicksand') === f[0] ? 'on' : ''}" data-act="setFont" data-v="${f[0]}" style="font-family:${f[0]}">${f[1]}<small>${f[2]}</small></button>`).join('')}</div></div>`;
   const feat = (k, title, desc, note) => `<div class="prow" style="border-bottom:var(--hair) solid var(--line)">${tog(F(k), 'feat', '<span style="font-weight:600">' + title + '</span>', 'data-k="' + k + '"')}<p>${desc}</p>${note && !F(k) ? `<p style="font-style:italic">${note}</p>` : ''}</div>`;
   h += `<div class="card"><h2>Funkcije</h2><p>Uključi samo ono što koristiš. Isključivanjem se ništa ne briše.</p>
-${feat('smjene', 'Smjene', 'Smjenu upišeš jednim dodirom, a dan se složi oko nje. Vidi se i u tjednu i u mjesecu.', 'Isključeno: smjene se ne prikazuju nigdje, a dan je običan popis obaveza.')}
+${feat('smjene', 'Smjene', 'Hobi, obaveze ili drugi posao uz to, a dan se složi oko nje. Vidi se i u tjednu i u mjesecu.', 'Isključeno: smjene se ne prikazuju nigdje, a dan je običan popis obaveza.')}
 ${feat('rodjendani', 'Rođendani', 'Upišeš jednom i ponavlja se svake godine. Na taj dan vidi se ružičasta točka, a može te podsjetiti dan prije.', 'Isključeno: rođendani se ne prikazuju i ne podsjećaju.')}
 ${feat('ponavljanje', 'Ponavljajući događaji', 'Npr. trening utorkom i četvrtkom. Kod unosa odabereš "Ponavlja se", dane, razmak u tjednima i koliko puta.', 'Isključeno: novi događaji se ne mogu ponavljati, a već upisana ponavljanja ostaju u kalendaru.')}
 ${feat('sitnice', 'Sitnice', 'Male stvari bez dana i vremena, npr. kupiti baterije. Stoje na dnu dana dok ih ne označiš kao gotove.', 'Isključeno: dio Sitnice se ne prikazuje, a već upisane sitnice čekaju dok je ponovno ne uključiš.')}</div>`;
@@ -1128,9 +1128,9 @@ function showWelcome() {
   const w = document.createElement('div');
   w.className = 'wel'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Dobro došli u OrganizeMe');
   w.innerHTML = `<div class="logo"><img src="icon-maskable.png" width="96" height="96" alt=""></div>
-<div class="hi">Dobro došli u</div><h1>OrganizeMe</h1><p class="tag">Tvoj dan, složen oko smjene.</p>
+<div class="hi">Dobro došli u</div><h1>OrganizeMe</h1><p class="tag">Tvoj dan, složen oko posla.</p>
 <ul>
-<li>${ico('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>')}Smjenu upišeš jednim dodirom</li>
+<li>${ico('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>')}Hobi, obaveze ili drugi posao uz to</li>
 <li>${ico('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>')}Dan se sam složi po vremenu</li>
 <li>${ico('<path d="M5 7h14M5 12h14M5 17h9"/>')}Sitnice čekaju dok ih ne odradiš</li>
 <li>${ico('<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>')}${typeof inClaude !== 'undefined' && inClaude ? 'Podaci se čuvaju u tvom računu' : 'Podaci ostaju samo kod tebe'}</li>
