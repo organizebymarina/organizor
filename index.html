@@ -377,16 +377,17 @@ function itemRow(o) {
   const meta = [];
   if (c.look === 'oznaka' && c.id) meta.push(`<span class="tag" style="--c:${c.color}">${esc(c.name)}</span>`);
   else if (c.id) meta.push(esc(c.name));
-  if (it.dur) meta.push(fmtDur(it.dur));
+  if (it.dur && !it.end) meta.push(fmtDur(it.dur));
   if (hasNotes(it)) meta.push(it.notes.filter(n => n.d).length + '/' + it.notes.length + ' bilješki');
   let right = '';
   if (from) right = `<span class="badge carry">${IC.arrow}od ${from === addDays(k, -1) ? 'jučer' : DAN_OD[dow(from)]}</span>`;
   else if (it.rem && it.rem.on) right = `<span class="badge bell" aria-label="Podsjetnik u ${esc(remTime(it))}">${IC.bell}${it.rem.before ? 'dan prije' : remTime(it) !== it.time ? hhmm(remTime(it)) : ''}</span>`;
-  const time = it.time ? `<span class="time">${hhmm(it.time)}</span>` : '';
+  const time = it.time ? `<span class="time">${hhmm(it.time)}${it.end ? '–' + hhmm(it.end) : ''}</span>` : '';
   return `<div class="it${d ? ' done' : ''}${fill}">${marker(it, k)}
 <button class="body" data-act="detail" data-id="${it.id}" data-k="${k}"><span class="tt" style="font-family:${c.font},Manrope,sans-serif">${esc(it.title)}${hasNotes(it) ? ' ' + IC.note : ''}${it.rep ? ' ' + IC.rep : ''}</span>${meta.length ? `<span class="mm">${meta.join(' · ')}</span>` : ''}</button>
 ${right}${time}</div>`;
 }
+const addMin = (t, m) => { const x = toMin(t) + m; return pad(Math.floor(x / 60) % 24) + ':' + pad(x % 60); };
 const shortName = n => n.replace(/\s*smjena\s*/i, ' ').trim() || n;
 const remTime = it => it.rem ? (it.rem.time || it.time || '09:00') : '';
 
@@ -584,11 +585,15 @@ function repPreview(r) {
 }
 function shItem() {
   const d = SH.d;
-  let h = `<div class="sheet" role="dialog" aria-label="Stavka">${hd(SH.isNew ? (d.kind === 'sitnica' ? 'Nova sitnica' : 'Nova stavka') : 'Uredi stavku', 'Odustani')}
+  let h = `<div class="sheet" role="dialog" aria-label="Stavka">${hd(SH.isNew ? (d.mode === 'sit' ? 'Nova sitnica' : 'Novi događaj ili zadatak') : 'Uredi stavku', 'Odustani')}
 <div class="fl"><label for="it-t">Naziv</label><input class="inp" id="it-t" data-f="title" value="${esc(d.title)}" placeholder="npr. Trening koji vodim" autocomplete="off"></div>
 <div class="fl"><span class="lab">Kategorija</span>${catChips(d.cat)}</div>
 <div class="fl"><span class="lab">Kada</span><div class="seg"><button class="${d.mode === 'dan' ? 'on' : ''}" data-act="itMode" data-v="dan">Jedan dan</button><button class="${d.mode === 'rep' ? 'on' : ''}" data-act="itMode" data-v="rep">Ponavlja se</button><button class="${d.mode === 'sit' ? 'on' : ''}" data-act="itMode" data-v="sit">Sitnica</button></div></div>`;
   if (d.mode === 'dan') h += `<div class="fl"><label for="it-d">Datum</label><input class="inp" type="date" id="it-d" data-f="date" value="${d.date}"></div>`;
+  if (d.mode !== 'sit') {
+    h += `<div class="card"><span class="lab">Vrijeme događaja (nije obavezno)</span><div class="two"><div class="fl"><label for="it-tm">Od</label><input class="inp" type="time" id="it-tm" data-f="time" value="${d.time || ''}"></div>
+<div class="fl"><label for="it-en">Do</label><input class="inp" type="time" id="it-en" data-f="end" value="${d.end || ''}"></div></div>${d.time ? `<button class="pill" data-act="clrTime" style="align-self:flex-start">Makni vrijeme</button>` : '<p class="hint">Dodirni polje Od i odaberi sat. Bez vremena stavka stoji na popisu dana.</p>'}</div>`;
+  }
   if (d.mode === 'sit') h += `<p class="hint">Sitnica nema dan ni vrijeme. Vidi se svaki dan dok je ne označiš kao gotovu.</p>`;
   if (d.mode === 'rep') {
     const r = d.rep;
@@ -597,11 +602,6 @@ function shItem() {
 <div class="fl"><span class="lab">Ponavljaj</span><div class="step"><button data-act="repEvery" data-n="-1" aria-label="Manje">−</button><span>${r.every === 1 ? 'svaki tjedan' : 'svakih ' + r.every + ' tjedna'}</span><button data-act="repEvery" data-n="1" aria-label="Više">+</button></div></div>
 <div class="fl"><span class="lab">Koliko puta</span>${tog(!r.count, 'repInf', 'Do daljnjeg (bez kraja)')}${r.count ? `<div class="step"><button data-act="repCount" data-n="-1" aria-label="Manje">−</button><span>${r.count} puta</span><button data-act="repCount" data-n="1" aria-label="Više">+</button></div>` : ''}</div>
 <div class="prev">${repPreview(r)}</div>`;
-  }
-  if (d.mode !== 'sit') {
-    h += `<div class="two"><div class="fl"><label for="it-tm">Vrijeme (nije obavezno)</label><input class="inp" type="time" id="it-tm" data-f="time" value="${d.time || ''}"></div>
-<div class="fl"><label for="it-du">Trajanje</label><select class="inp" id="it-du" data-f="dur">${[['', '—'], [10, '10 min'], [15, '15 min'], [20, '20 min'], [30, '30 min'], [45, '45 min'], [60, '1 h'], [90, '1 h 30 min'], [120, '2 h'], [180, '3 h'], [240, '4 h']].map(([v, l]) => `<option value="${v}"${String(d.dur || '') === String(v) ? ' selected' : ''}>${l}</option>`).join('')}</select></div></div>`;
-    if (d.time) h += `<button class="pill" data-act="clrTime" style="align-self:flex-start">Makni vrijeme</button>`;
   }
   if (d.mode === 'dan') h += tog(d.carry !== false, 'itCarry', 'Ako nije gotovo, prenesi na sljedeći dan');
   // reminder
@@ -625,7 +625,7 @@ function shItem() {
 function shDetail() {
   const it = S.items.find(i => i.id === SH.id); if (!it) { setTimeout(closeSheet); return ''; }
   const k = SH.k, c = catOf(it.cat), d = it.kind === 'sitnica' ? it.done : isDone(it, k);
-  const meta = [c.id ? esc(c.name) : null, it.kind === 'sitnica' ? 'sitnica' : shortDate(k), it.time ? hhmm(it.time) : null, it.dur ? fmtDur(it.dur) : null].filter(Boolean).join(' · ');
+  const meta = [c.id ? esc(c.name) : null, it.kind === 'sitnica' ? 'sitnica' : shortDate(k), it.time ? hhmm(it.time) + (it.end ? '–' + hhmm(it.end) : '') : null].filter(Boolean).join(' · ');
   const done = it.notes.filter(n => n.d).length;
   let h = `<div class="sheet" role="dialog" aria-label="Stavka"><div class="hd"><div class="sub">${meta}</div><button class="pill" data-act="close">Zatvori</button></div>
 <h2 style="font-family:${c.font},Manrope,sans-serif">${esc(it.title)}</h2>`;
@@ -692,7 +692,7 @@ function blankItem(k, kind) {
     rep: { days: [dow(k || V.date)], start: k || V.date, every: 1, count: 0 }, rem: { on: false, before: 0, time: '', sound: 'zvono', snooze: 10, date: '' }, notes: [] };
 }
 function draftFrom(it) {
-  return { title: it.title, cat: it.cat || '', mode: it.kind === 'sitnica' ? 'sit' : it.rep ? 'rep' : 'dan', date: it.date || V.date, time: it.time || '', dur: it.dur || '', carry: it.carry !== false,
+  return { title: it.title, cat: it.cat || '', mode: it.kind === 'sitnica' ? 'sit' : it.rep ? 'rep' : 'dan', date: it.date || V.date, time: it.time || '', dur: it.dur || '', end: it.end || (it.time && it.dur ? addMin(it.time, it.dur) : ''), carry: it.carry !== false,
     rep: it.rep ? JSON.parse(JSON.stringify(it.rep)) : { days: [dow(V.date)], start: V.date, every: 1, count: 0 },
     rem: Object.assign({ on: false, before: 0, time: '', sound: 'zvono', snooze: 10, date: '' }, it.rem || {}), notes: JSON.parse(JSON.stringify(it.notes || [])) };
 }
@@ -744,7 +744,7 @@ const A = {
   repEvery(e) { const r = SH.d.rep; r.every = Math.max(1, Math.min(12, r.every + +e.dataset.n)); drawSheet(); },
   repInf() { const r = SH.d.rep; r.count = r.count ? 0 : 10; drawSheet(); },
   repCount(e) { const r = SH.d.rep; r.count = Math.max(1, Math.min(500, r.count + +e.dataset.n)); drawSheet(); },
-  clrTime() { SH.d.time = ''; drawSheet(); },
+  clrTime() { SH.d.time = ''; SH.d.end = ''; drawSheet(); },
   itCarry() { SH.d.carry = !SH.d.carry; drawSheet(); },
   remOn() { const r = SH.d.rem; r.on = !r.on; if (r.on) { unlockAudio(); if (!r.time) r.time = SH.d.time || '09:00'; } drawSheet(); },
   remBefore(e) { SH.d.rem.before = +e.dataset.n; drawSheet(); },
@@ -761,7 +761,7 @@ const A = {
     let it = SH.isNew ? { id: uid(), created: Date.now(), done: false, doneOn: {}, skip: {} } : S.items.find(i => i.id === SH.id);
     it.title = d.title.trim(); it.cat = d.cat; it.notes = d.notes.filter(n => n.t.trim());
     it.kind = d.mode === 'sit' ? 'sitnica' : 'stavka';
-    it.time = d.mode === 'sit' ? '' : d.time; it.dur = d.mode === 'sit' ? '' : (d.dur ? +d.dur : '');
+    it.time = d.mode === 'sit' ? '' : d.time; it.end = d.mode === 'sit' || !d.time ? '' : (d.end || ''); it.dur = it.end && toMin(it.end) > toMin(it.time) ? toMin(it.end) - toMin(it.time) : '';
     it.date = d.mode === 'dan' ? d.date : d.mode === 'rep' ? d.rep.start : null;
     it.rep = d.mode === 'rep' ? JSON.parse(JSON.stringify(d.rep)) : null;
     it.carry = d.mode === 'dan' ? d.carry : false;
