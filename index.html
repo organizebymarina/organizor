@@ -925,6 +925,24 @@ const A = {
   alOff() { const a = SH.a; S.fired[a.key] = 1; delete S.snooze[a.key]; save(); closeSheet(); }
 };
 
+/* swipe left/right: next/previous day, week or month */
+let swX = null, swY = 0;
+$('#main').addEventListener('touchstart', e => {
+  if (SH || V.v === 'prilagodi' || e.touches.length !== 1 || e.target.closest('input,textarea,select,.wkstrip')) { swX = null; return; }
+  swX = e.touches[0].clientX; swY = e.touches[0].clientY;
+}, { passive: true });
+$('#main').addEventListener('touchend', e => {
+  if (swX === null) return;
+  const t = e.changedTouches[0], dx = t.clientX - swX, dy = t.clientY - swY; swX = null;
+  if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+  clearTimeout(lpTimer);
+  const dir = dx < 0 ? 1 : -1;
+  if (V.v === 'dan') A.dayGo({ dataset: { n: dir } });
+  else if (V.v === 'tjedan') A.weekGo({ dataset: { n: dir * 7 } });
+  else if (V.v === 'mjesec') A.monthGo({ dataset: { n: dir } });
+  const m = $('#main'); m.style.transition = 'none'; m.style.opacity = '.4'; m.style.transform = `translateX(${dir * 24}px)`;
+  requestAnimationFrame(() => { m.style.transition = 'opacity .2s, transform .2s'; m.style.opacity = '1'; m.style.transform = 'none'; });
+}, { passive: true });
 /* long press on an item: Uredi / Obriši */
 let lpTimer = null, lpFired = false, lpX = 0, lpY = 0;
 document.addEventListener('pointerdown', e => {
