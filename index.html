@@ -2,6 +2,8 @@
 <html lang="hr">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="darkreader-lock">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OrganizeMe</title>
 <meta name="claude:search" content="Osobni dnevni organizator složen oko radnih smjena: dnevni, tjedni i mjesečni pregled koji dijele iste podatke. Brzi unos smjene, zadaci koji se prenose na sljedeći dan, sitnice bez dana, ponavljajući događaji, rođendani, hrvatski blagdani, bilješke kao popis i zvučni podsjetnici. Topli izgled u krem, kapućino i maslinasto zelenoj boji.">
@@ -12,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Jost:wght@300;400;500;600&family=Manrope:wght@300;400;500;600;700&family=Lora:wght@500;700&family=Caveat:wght@600;700&family=Nunito:wght@600;800&family=Dancing+Script:wght@500;600;700&display=swap">
 <style>
-:root{color-scheme:light;--bg:#F5EEE1;--card:rgba(255,255,255,.62);--ink:#1A1714;--mut:#7A6B5B;--line:#1A1714;--chip:#ECE2D1;--sun:#EDE3D2;--tint:#EADCC5;--mid:#A8875F;--deep:#5E4430;
+:root{color-scheme:only light;--bg:#F5EEE1;--card:rgba(255,255,255,.62);--ink:#1A1714;--mut:#7A6B5B;--line:#1A1714;--chip:#ECE2D1;--sun:#EDE3D2;--tint:#EADCC5;--mid:#A8875F;--deep:#5E4430;
 --ol:#5F6B2E;--olbg:#EEF0DF;--old:#3E461E;--olb:#A3AB78;--br:#5E4430;--brt:#E9DAC4;--red:#A8322A;--pink:#B0546A;--hair:1px;--font:Quicksand,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--font);transition:background .3s}
@@ -246,6 +248,11 @@ html.script *{font-size-adjust:0.5;font-weight:600}html.script .themes button{fo
 html.script .wel h1,html.script .top h1{font-weight:700}
 nav button{font-size:12px!important;font-weight:600!important;color:var(--ink)!important;opacity:.9}nav button svg{stroke-width:2.4!important}nav #nv-mjesec svg{stroke-width:2.1!important}nav button.on{opacity:1;color:var(--deep)!important;font-weight:700!important}nav .plus{color:var(--bg)!important;opacity:1}
 .mg{margin:0 -10px}.mc{min-height:86px!important;padding:4px 3px!important}.mc .n{align-self:flex-start}
+.infob{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:var(--hair) solid var(--mid);color:var(--mid);font-size:12px;font-weight:700;font-style:italic;font-family:Georgia,serif;vertical-align:middle;margin-left:8px;line-height:1;flex-shrink:0;position:relative}
+.infob:after{content:"";position:absolute;inset:-12px}
+.top h1 .infob{width:22px;height:22px;font-size:13px;vertical-align:6px}
+.infol{margin:6px 0 4px;padding-left:22px;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.45}
+.infol li::marker{color:var(--mid);font-weight:700}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -504,14 +511,14 @@ function render() {
 function viewDay() {
   const k = V.date, t = today(), sh = shownShift(k);
   const title = k === t ? 'Danas' : k === addDays(t, 1) ? 'Sutra' : k === addDays(t, -1) ? 'Jučer' : DANI[dow(k)];
-  let h = `<div class="top"><div><div class="sub">${longDate(k)} ${parse(k).getFullYear() !== new Date().getFullYear() ? parse(k).getFullYear() + '.' : ''}</div><h1>${title}</h1></div>
+  let h = `<div class="top"><div><div class="sub">${longDate(k)} ${parse(k).getFullYear() !== new Date().getFullYear() ? parse(k).getFullYear() + '.' : ''}</div><h1>${title}${infoBtn('dan')}</h1></div>
 <div class="arrows">${k !== t ? '<button class="pill" data-act="dayGo" data-n="0">Danas</button>' : ''}<button class="ib" data-act="dayGo" data-n="-1" aria-label="Prethodni dan">${IC.left}</button><button class="ib" data-act="dayGo" data-n="1" aria-label="Sljedeći dan">${IC.right}</button></div></div>`;
   const hol = holidayOn(k);
   if (hol) h += `<div class="banner hol">${IC.flag}${esc(hol)} · neradni dan</div>`;
   for (const b of shownBd(k)) h += `<div class="banner bd">${IC.cake}Rođendan: ${esc(b.name)}${b.y ? ' (' + (parse(k).getFullYear() - b.y) + '.)' : ''}</div>`;
   const shiftCard = (sh && sh.t !== 'slobodan') ? `<div class="shift"><div><div class="l">${esc(sh.name)}</div><div class="t">${hhmm(sh.s)} – ${hhmm(sh.e)}</div></div><button class="b" data-act="shiftSheet" data-k="${k}">Promijeni</button></div>` : '';
   if (sh && sh.t === 'slobodan') h += `<div class="shift free"><div><div class="l">Danas ne radiš</div><div class="t">Slobodan dan</div></div><button class="b" data-act="shiftSheet" data-k="${k}">Promijeni</button></div>`;
-  else if (!sh && F('smjene')) h += `<div class="noshift"><div class="l">KOJA JE SMJENA ${k === t ? 'DANAS' : 'TAJ DAN'}?</div>${S.presetOrder.length ? '' : '<p class="hint" style="margin:2px 0 8px">Još nemaš svoje smjene. Dodaj ih u <button data-act="go" data-v="prilagodi" style="text-decoration:underline;color:inherit;font-size:inherit;text-transform:none">Postavkama</button> ili upiši posebnu.</p>'}<div class="qs">${S.presetOrder.map(p => `<button data-act="quickShift" data-k="${k}" data-t="${p}">${esc(S.presets[p].name)}<small>${hhmm(S.presets[p].s)}–${hhmm(S.presets[p].e)}</small></button>`).join('')}<button class="fr" data-act="quickShift" data-k="${k}" data-t="slobodan">Slobodan dan</button><button data-act="shiftSheet" data-k="${k}" data-t="posebna">Posebna…</button></div></div>`;
+  else if (!sh && F('smjene')) h += `<div class="noshift"><div class="l" style="display:flex;align-items:center;justify-content:space-between">KOJA JE SMJENA ${k === t ? 'DANAS' : 'TAJ DAN'}?${infoBtn('smjene')}</div>${S.presetOrder.length ? '' : '<p class="hint" style="margin:2px 0 8px">Svoje smjene dodaj u <button data-act="go" data-v="prilagodi" style="text-decoration:underline;color:inherit;font-size:inherit;text-transform:none">Postavkama</button>.</p>'}<div class="qs">${S.presetOrder.map(p => `<button data-act="quickShift" data-k="${k}" data-t="${p}">${esc(S.presets[p].name)}<small>${hhmm(S.presets[p].s)}–${hhmm(S.presets[p].e)}</small></button>`).join('')}<button class="fr" data-act="quickShift" data-k="${k}" data-t="slobodan">Slobodan dan</button><button data-act="shiftSheet" data-k="${k}" data-t="posebna">Posebna…</button></div></div>`;
 
   const list = itemsOn(k);
   const untimed = list.filter(o => !o.it.time), timed = list.filter(o => o.it.time);
@@ -528,7 +535,7 @@ function viewDay() {
 
   if (F('sitnice')) {
   const sits = S.items.filter(i => i.kind === 'sitnica' && (!i.done || i.doneDate === k));
-  h += `<div class="sec sitsec"><div class="sech" style="align-items:center"><span>Sitnice${sits.filter(i => !i.done).length ? ' · ' + sits.filter(i => !i.done).length : ''}</span><button class="mini" data-act="qsToggle" aria-label="${V.qsOpen ? 'Zatvori dodavanje sitnice' : 'Dodaj sitnicu'}">${V.qsOpen ? '−' : '+'}</button></div><div class="chips">`;
+  h += `<div class="sec sitsec"><div class="sech" style="align-items:center"><span style="display:flex;align-items:center">Sitnice${sits.filter(i => !i.done).length ? ' · ' + sits.filter(i => !i.done).length : ''}${infoBtn('sitnice')}</span><button class="mini" data-act="qsToggle" aria-label="${V.qsOpen ? 'Zatvori dodavanje sitnice' : 'Dodaj sitnicu'}">${V.qsOpen ? '−' : '+'}</button></div><div class="chips">`;
   for (const i of sits) {
     const c = catOf(i.cat === undefined ? 'sitnice' : i.cat);
     h += `<span class="sit${i.done ? ' done' : ''}"><button class="sbtn" data-act="toggle" data-id="${i.id}" data-k="${k}" aria-label="${i.done ? 'Vrati' : 'Gotovo'}: ${esc(i.title)}"><span class="box${c.look === 'krug' ? ' round' : ''}${i.done ? ' on' : ''}" style="--c:${c.color}">${i.done ? IC.check : ''}</span></button><button class="tx" data-act="detail" data-id="${i.id}" data-k="${k}" style="font-family:${ff(c.font)};min-height:32px;text-align:left">${esc(i.title)}${hasNotes(i) ? ' ' + IC.note : ''}</button></span>`;
@@ -548,7 +555,7 @@ function viewWeek() {
   const a = parse(ws), b = parse(we);
   const range = a.getMonth() === b.getMonth() ? `${a.getDate()}. – ${b.getDate()}. ${MJG[b.getMonth()]}` : `${a.getDate()}. ${MJG[a.getMonth()]} – ${b.getDate()}. ${MJG[b.getMonth()]}`;
   const ttl = ws === weekStart(t) ? 'Ovaj tjedan' : ws === addDays(weekStart(t), 7) ? 'Sljedeći tjedan' : ws === addDays(weekStart(t), -7) ? 'Prošli tjedan' : 'Tjedan';
-  let h = `<div class="top"><div><div class="sub">${range}</div><h1>${ttl}</h1></div><div class="arrows">${ws !== weekStart(t) ? '<button class="pill" data-act="weekGo" data-n="0">Danas</button>' : ''}<button class="ib" data-act="weekGo" data-n="-7" aria-label="Prethodni tjedan">${IC.left}</button><button class="ib" data-act="weekGo" data-n="7" aria-label="Sljedeći tjedan">${IC.right}</button></div></div>`;
+  let h = `<div class="top"><div><div class="sub">${range}</div><h1>${ttl}${infoBtn('tjedan')}</h1></div><div class="arrows">${ws !== weekStart(t) ? '<button class="pill" data-act="weekGo" data-n="0">Danas</button>' : ''}<button class="ib" data-act="weekGo" data-n="-7" aria-label="Prethodni tjedan">${IC.left}</button><button class="ib" data-act="weekGo" data-n="7" aria-label="Sljedeći tjedan">${IC.right}</button></div></div>`;
   h += legend();
   h += '<div class="wk">';
   for (let i = 0; i < 7; i++) {
@@ -578,7 +585,7 @@ function viewMonth() {
   const [y, mo] = V.mAnchor.split('-').map(Number), t = today();
   const first = keyOf(new Date(y, mo - 1, 1)), start = weekStart(first);
   const cy = +t.slice(0, 4), yrs = []; for (let yy = Math.min(cy - 5, y); yy <= Math.max(cy + 10, y); yy++) yrs.push(yy);
-  let h = `<div class="top"><div><label class="mpick sub">${y}. <span class="car">▾</span><select data-mpick="y" aria-label="Odaberi godinu">${yrs.map(yy => `<option value="${yy}"${yy === y ? ' selected' : ''}>${yy}.</option>`).join('')}</select></label><label class="mpick"><h1>${MJ[mo - 1]} <span class="car">▾</span></h1><select data-mpick="m" aria-label="Odaberi mjesec">${MJ.map((n, i) => `<option value="${i + 1}"${i + 1 === mo ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div><div class="arrows">${V.mAnchor !== t.slice(0, 7) ? '<button class="pill" data-act="monthGo" data-n="0">Danas</button>' : ''}<button class="ib" data-act="monthGo" data-n="-1" aria-label="Prethodni mjesec">${IC.left}</button><button class="ib" data-act="monthGo" data-n="1" aria-label="Sljedeći mjesec">${IC.right}</button></div></div>`;
+  let h = `<div class="top"><div><label class="mpick sub">${y}. <span class="car">▾</span><select data-mpick="y" aria-label="Odaberi godinu">${yrs.map(yy => `<option value="${yy}"${yy === y ? ' selected' : ''}>${yy}.</option>`).join('')}</select></label><label class="mpick" style="display:inline-block"><h1>${MJ[mo - 1]} <span class="car">▾</span></h1><select data-mpick="m" aria-label="Odaberi mjesec">${MJ.map((n, i) => `<option value="${i + 1}"${i + 1 === mo ? ' selected' : ''}>${n}</option>`).join('')}</select></label>${infoBtn('mjesec')}</div><div class="arrows">${V.mAnchor !== t.slice(0, 7) ? '<button class="pill" data-act="monthGo" data-n="0">Danas</button>' : ''}<button class="ib" data-act="monthGo" data-n="-1" aria-label="Prethodni mjesec">${IC.left}</button><button class="ib" data-act="monthGo" data-n="1" aria-label="Sljedeći mjesec">${IC.right}</button></div></div>`;
   h += '<div class="mg">' + DK.map((d, i) => `<div class="mh${i === 6 ? ' s' : ''}">${d}</div>`).join('');
   const weeks = Math.ceil((diffDays(start, first) + new Date(y, mo, 0).getDate()) / 7);
   for (let i = 0; i < weeks * 7; i++) {
@@ -607,29 +614,29 @@ function viewSettings() {
   h += `<div class="card"><h2>Pozadina</h2><div class="themes">${THEMES.map(t => `<button class="${(S.theme || 'krem') === t[0] ? 'on' : ''}" data-act="setTheme" data-v="${t[0]}" aria-pressed="${(S.theme || 'krem') === t[0]}"><i style="--c:${t[2]}"></i>${t[1]}</button>`).join('')}</div></div>`;
   h += `<div class="card"><h2>Font</h2><div class="opt big">${APPFONTS.map(f => `<button class="${(S.font || 'Quicksand') === f[0] ? 'on' : ''}" data-act="setFont" data-v="${f[0]}" style="font-family:${f[0]}">${f[1]}<small>${f[2]}</small></button>`).join('')}</div></div>`;
   const feat = (k, title, desc, note) => `<div class="prow" style="border-bottom:var(--hair) solid var(--line)">${tog(F(k), 'feat', '<span style="font-weight:600">' + title + '</span>', 'data-k="' + k + '"')}<p>${desc}</p>${note && !F(k) ? `<p style="font-style:italic">${note}</p>` : ''}</div>`;
-  h += `<div class="card"><h2>Funkcije</h2><p>Uključi samo ono što koristiš. Isključivanjem se ništa ne briše.</p>
+  h += `<div class="card"><h2>Funkcije${infoBtn('funkcije')}</h2><p>Uključi samo ono što koristiš. Isključivanjem se ništa ne briše.</p>
 ${feat('smjene', 'Smjene', 'Smjenu upišeš jednim dodirom, a dan se složi oko nje. Vidi se i u tjednu i u mjesecu.', 'Isključeno: smjene se ne prikazuju nigdje, a dan je običan popis obaveza.')}
 ${feat('rodjendani', 'Rođendani', 'Upišeš jednom i ponavlja se svake godine. Na taj dan vidi se ružičasta točka, a može te podsjetiti dan prije.', 'Isključeno: rođendani se ne prikazuju i ne podsjećaju.')}
 ${feat('ponavljanje', 'Ponavljajući događaji', 'Npr. trening utorkom i četvrtkom. Kod unosa odabereš "Ponavlja se", dane, razmak u tjednima i koliko puta.', 'Isključeno: novi događaji se ne mogu ponavljati, a već upisana ponavljanja ostaju u kalendaru.')}
 ${feat('sitnice', 'Sitnice', 'Male stvari bez dana i vremena, npr. kupiti baterije. Stoje na dnu dana dok ih ne označiš kao gotove.', 'Isključeno: dio Sitnice se ne prikazuje, a već upisane sitnice čekaju dok je ponovno ne uključiš.')}</div>`;
-  h += `<div class="card"><h2>Kategorije</h2><p>Boja, izgled, font i ime. Možeš ih mijenjati, dodavati i brisati.</p>`;
+  h += `<div class="card"><h2>Kategorije${infoBtn('kategorije')}</h2><p>Boja, izgled, font i ime. Možeš ih mijenjati, dodavati i brisati.</p>`;
   for (const c of S.cats) h += `<button class="lrow" data-act="catSheet" data-id="${c.id}"><span class="box${c.look === 'krug' ? ' round' : ''}" style="--c:${c.color};${c.look === 'puna' ? 'background:' + c.color : ''}"></span><span class="nm" style="font-family:${ff(c.font)}">${esc(c.name)}</span><span class="sub">uredi ›</span></button>`;
   h += `<button class="btn wide" data-act="catSheet" data-id="">+ Nova kategorija</button></div>`;
   if (F('smjene')) {
-  h += `<div class="card"><h2>Smjene</h2><p>${S.presetOrder.length ? 'Naziv, vrijeme i broj smjena mijenjaš kad god treba.' : 'Dodaj smjene koje imaš na poslu, npr. jutarnju i popodnevnu, s njihovim vremenom. Kasnije ih upisuješ jednim dodirom.'}</p>`;
+  h += `<div class="card"><h2>Smjene${infoBtn('smjene')}</h2><p>${S.presetOrder.length ? 'Naziv, vrijeme i broj smjena mijenjaš kad god treba.' : 'Dodaj smjene koje imaš na poslu, npr. jutarnju i popodnevnu, s njihovim vremenom. Kasnije ih upisuješ jednim dodirom.'}</p>`;
   for (const p of S.presetOrder) h += `<div class="prow"><div style="display:flex;gap:8px;align-items:center"><input class="inp" data-pre="${p}" data-f="name" value="${esc(S.presets[p].name)}" aria-label="Naziv smjene"><button class="ib" data-act="preDel" data-id="${p}" aria-label="Obriši smjenu ${esc(S.presets[p].name)}">${IC.x}</button></div><div class="tm"><input class="inp" type="time" data-pre="${p}" data-f="s" value="${S.presets[p].s}" aria-label="${esc(S.presets[p].name)} od"><span style="color:var(--mut)">–</span><input class="inp" type="time" data-pre="${p}" data-f="e" value="${S.presets[p].e}" aria-label="${esc(S.presets[p].name)} do"></div></div>`;
   h += `<button class="btn wide" data-act="preAdd" style="margin-top:6px">+ Dodaj smjenu</button>`;
   h += `<div class="lrow"><span class="nm">Dan mi počinje u</span><input type="time" data-set="dayStart" value="${S.dayStart}" aria-label="Dan počinje u"></div></div>`;
   }
   if (F('rodjendani')) {
-  h += `<div class="card"><h2>Rođendani</h2>`;
+  h += `<div class="card"><h2>Rođendani${infoBtn('rodjendani')}</h2>`;
   const bds = [...S.bdays].sort((a, b) => (a.m - b.m) || (a.d - b.d));
   h += bds.length ? bds.map(b => `<button class="lrow" data-act="bdSheet" data-id="${b.id}"><span style="color:var(--pink)">${IC.cake}</span><span class="nm">${esc(b.name)}</span><span class="sub">${b.d}. ${MJG[b.m - 1]} ›</span></button>`).join('') : '<p>Još nema rođendana.</p>';
   h += `<button class="btn wide" data-act="bdSheet">+ Rođendan</button></div>`;
   }
-  h += `<div class="card"><h2>Podsjetnici</h2><p>Zvuk zazvoni kad je aplikacija otvorena. Kad je zatvorena, podsjetnik može zakasniti, pa za važne stvari postavi i obični alarm na mobitelu.</p>
+  h += `<div class="card"><h2>Podsjetnici${infoBtn('podsjetnici')}</h2><p>Zvuk zazvoni kad je aplikacija otvorena. Kad je zatvorena, podsjetnik može zakasniti, pa za važne stvari postavi i obični alarm na mobitelu.</p>
 <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="testSound" data-s="zvono">▶ Isprobaj zvuk</button>${('Notification' in window) && !inClaude ? `<button class="btn" data-act="askNotif">${Notification.permission === 'granted' ? 'Obavijesti su uključene' : 'Uključi obavijesti'}</button>` : ''}</div></div>`;
-  h += `<div class="card"><h2>Sigurnosna kopija</h2><p>${inClaude ? 'Ovdje u Claudeu podaci se spremaju u tvoj Claude račun.' : 'Podaci su spremljeni samo na ovom mobitelu.'} Jednom tjedno spremi kopiju (npr. na OneDrive), da ništa ne izgubiš ako se mobitel pokvari ili izgubi.</p>
+  h += `<div class="card"><h2>Sigurnosna kopija${infoBtn('kopija')}</h2><p>${inClaude ? 'Ovdje u Claudeu podaci se spremaju u tvoj Claude račun.' : 'Podaci su spremljeni samo na ovom mobitelu.'} Jednom tjedno spremi kopiju (npr. na OneDrive), da ništa ne izgubiš ako se mobitel pokvari ili izgubi.</p>
 <button class="btn brown wide" data-act="exportData">Spremi kopiju</button><button class="btn wide" data-act="importData">Vrati podatke iz kopije</button>${S.lastBackup ? `<p>Zadnja kopija: ${shortDate(S.lastBackup)}</p>` : ''}</div>`;
   h += `<p class="hint">OrganizeMe · verzija 1.2 · <button data-act="welcome" style="text-decoration:underline;color:inherit;font-size:inherit">Prikaži dobrodošlicu</button></p></div>`;
   return h;
@@ -646,6 +653,7 @@ const hReplace = st => { try { history.replaceState(st, ''); } catch (e) {} };
 function nav() { V.qaOpen = V.qsOpen = false; if (SH) { closeSheet('nav'); hReplace(snap()); } else hPush(snap()); remView(); render(); }
 function openSheet(obj, noPush) { if (!SH && !noPush) hPush(Object.assign(snap(), { sheet: 1 })); SH = obj; ov.classList.add('on'); ov.classList.toggle('center', !!obj.center); drawSheet(); }
 function closeSheet(how) {
+  if (SH && SH.prev && how !== 'nav') { const pv = SH.prev; if (how !== 'pop' && history.state && history.state.sheet) { ignorePop = true; history.back(); } SH = pv; ov.classList.toggle('center', !!pv.center); drawSheet(); return; }
   const was = !!SH; SH = null; ov.classList.remove('on', 'center'); ov.innerHTML = ''; stopSound();
   if (was && how !== 'pop' && how !== 'nav' && history.state && history.state.sheet) { ignorePop = true; history.back(); }
 }
@@ -666,7 +674,7 @@ addEventListener('popstate', e => {
 });
 function drawSheet() {
   if (!SH) return;
-  const fn = { acts: shActs, add: shAdd, shift: shShift, item: shItem, detail: shDetail, cat: shCat, bd: shBd, confirm: shConfirm, alarm: shAlarm, backup: shBackup }[SH.type];
+  const fn = { acts: shActs, info: shInfo, add: shAdd, shift: shShift, item: shItem, detail: shDetail, cat: shCat, bd: shBd, confirm: shConfirm, alarm: shAlarm, backup: shBackup }[SH.type];
   const sc = ov.querySelector('.sheet,.dlg'); const top = sc ? sc.scrollTop : 0;
   ov.innerHTML = fn();
   const nsc = ov.querySelector('.sheet,.dlg'); if (nsc) nsc.scrollTop = top;
@@ -728,7 +736,7 @@ function shItem() {
   let h = `<div class="sheet" role="dialog" aria-label="Događaj">${hd(SH.isNew ? (d.mode === 'sit' ? 'Nova sitnica' : 'Novi događaj ili zadatak') : 'Uredi događaj', 'Odustani')}
 <div class="fl"><label for="it-t">Naziv</label><input class="inp" id="it-t" data-f="title" value="${esc(d.title)}" placeholder="npr. Trening koji vodim" autocomplete="off"></div>
 <div class="fl"><span class="lab">Kategorija</span>${catChips(d.cat)}</div>
-<div class="fl"><span class="lab">Kada</span><div class="seg"><button class="${d.mode === 'dan' ? 'on' : ''}" data-act="itMode" data-v="dan">Jedan dan</button>${F('ponavljanje') || d.mode === 'rep' ? `<button class="${d.mode === 'rep' ? 'on' : ''}" data-act="itMode" data-v="rep">Ponavlja se</button>` : ''}${F('sitnice') || d.mode === 'sit' ? `<button class="${d.mode === 'sit' ? 'on' : ''}" data-act="itMode" data-v="sit">Sitnica</button>` : ''}</div></div>`;
+<div class="fl"><span class="lab" style="display:flex;align-items:center">Kada${infoBtn('unos')}</span><div class="seg"><button class="${d.mode === 'dan' ? 'on' : ''}" data-act="itMode" data-v="dan">Jedan dan</button>${F('ponavljanje') || d.mode === 'rep' ? `<button class="${d.mode === 'rep' ? 'on' : ''}" data-act="itMode" data-v="rep">Ponavlja se</button>` : ''}${F('sitnice') || d.mode === 'sit' ? `<button class="${d.mode === 'sit' ? 'on' : ''}" data-act="itMode" data-v="sit">Sitnica</button>` : ''}</div></div>`;
   if (d.mode === 'dan') h += `<div class="fl"><label for="it-d">Datum</label><input class="inp" type="date" id="it-d" data-f="date" value="${d.date}"></div>`;
   if (d.mode !== 'sit') {
     h += `<div class="card"><span class="lab">Vrijeme događaja (nije obavezno)</span><div class="two"><div class="fl"><label for="it-tm">Od</label><input class="inp" type="time" id="it-tm" data-f="time" value="${d.time || ''}"></div>
@@ -806,6 +814,71 @@ ${tog(d.remind, 'bdRem', 'Podsjeti me dan prije (sa zvukom)')}
 ${up.length ? `<div class="fl"><span class="lab">Nadolazeći rođendani</span>${up.map(({ b, k }) => `<div class="lrow"><span style="color:var(--pink)">${IC.cake}</span><span class="nm">${esc(b.name)}</span><span class="sub">${shortDate(k)}</span></div>`).join('')}</div>` : ''}</div>`;
 }
 
+/* help texts behind the small (i) buttons */
+const INFO = {
+  dan: ['Dnevni pregled', [
+    'Ovdje vidiš jedan dan, poredan po vremenu. Događaji bez vremena su na vrhu, a smjena stoji na svom mjestu u danu.',
+    'Strelicama gore desno ili povlačenjem prsta lijevo i desno ideš na prethodni ili sljedeći dan.',
+    '"+ Dodaj događaj" otvara brzi unos: upiši naziv i, ako želiš, vrijeme (npr. 1830 postaje 18:30).',
+    'Dodirni događaj da vidiš bilješke. Drži prst na događaju da ga urediš ili obrišeš.',
+    'Kvačicom lijevo označiš da je gotovo. Neodrađeno se samo prenosi na sljedeći dan.',
+    'Sitnice su na dnu. Mali + pored naslova dodaje novu sitnicu.']],
+  tjedan: ['Tjedni pregled', [
+    'Vidiš cijeli tjedan od ponedjeljka do nedjelje. Desno je smjena tog dana, u sredini događaji.',
+    'Dodirni dan da ga otvoriš i upišeš nešto.',
+    'Povlačenjem prsta lijevo i desno ili strelicama ideš na drugi tjedan. Tipka "Danas" te vraća na ovaj tjedan.']],
+  mjesec: ['Mjesečni pregled', [
+    'Dodirni datum da ispod tablice vidiš što je taj dan. Dvaput brzo dodirni datum da otvoriš cijeli dan.',
+    'Godinu ili mjesec gore lijevo dodirni da odabereš neki drugi.',
+    'Točkice u kućici su događaji u boji svoje kategorije. Crveno su blagdani i nedjelje.',
+    '"+ Dodaj događaj" ispod tablice dodaje nešto na odabrani dan.']],
+  smjene: ['Kako rade smjene', [
+    'Prvo u Postavke › Smjene dodaj smjene koje imaš na poslu. Dodirni "+ Dodaj smjenu", upiši naziv (npr. Jutarnja) i vrijeme od–do.',
+    'Dodaj ih koliko trebaš. Svaku možeš kasnije preimenovati, promijeniti joj vrijeme ili je obrisati s ×.',
+    'U dnevnom pregledu, pod "Koja je smjena danas?", dodirni svoju smjenu i ona se upiše za taj dan.',
+    '"Slobodan dan" označava dan bez posla. "Posebna" je za dan kad radiš neko drugo vrijeme: sam upišeš sate.',
+    'Smjenu za dan mijenjaš tipkom "Promijeni" na kartici smjene.',
+    'Ako ne radiš u smjenama, isključi ih u Postavke › Funkcije.']],
+  unos: ['Unos događaja', [
+    'Jedan dan: događaj za određeni datum. Ispod upišeš vrijeme od–do, ako ga ima.',
+    'Ponavlja se: biraš dane u tjednu (npr. utorak i četvrtak), od kojeg datuma, svakih koliko tjedana i koliko puta, ili do daljnjeg.',
+    'Sitnica: mala stvar bez dana i vremena. Stoji na dnu dnevnog pregleda dok je ne odradiš.',
+    'Kategorija određuje boju događaja u kalendaru.',
+    'Podsjetnik sa zvukom uključuješ ispod, samo na događajima na kojima ga želiš.',
+    'Bilješke su mali popis stvari vezanih uz događaj, a svaku možeš odkvačiti.']],
+  sitnice: ['Sitnice', [
+    'Sitnice su male stvari bez dana i vremena, npr. kupiti baterije ili nazvati zubara.',
+    'Mali + pored naslova otvara polje za upis. Upiši i dodirni Dodaj.',
+    'Kvačicom lijevo označiš da je gotovo. Dok nije gotova, sitnica se vidi svaki dan.',
+    'Dodirni tekst da je urediš, ili drži prst na njoj za brisanje.']],
+  funkcije: ['Funkcije', [
+    'Ovdje biraš koje dijelove aplikacije koristiš.',
+    'Kad nešto isključiš, nestane iz pregleda, ali se ništa ne briše. Kad ponovno uključiš, sve je opet tu.']],
+  kategorije: ['Kategorije', [
+    'Kategorija je skupina događaja, npr. Posao, Trening, Kuća.',
+    'Dodirni kategoriju da joj promijeniš ime, boju, izgled oznake i font.',
+    '"+ Nova kategorija" dodaje tvoju. Kod unosa događaja odabereš kojoj kategoriji pripada.',
+    'Smjena, Rođendani i Sitnice su ugrađene: možeš ih urediti, ali ne i obrisati.']],
+  rodjendani: ['Rođendani', [
+    'Dodirni "+ Rođendan", upiši ime, dan i mjesec. Godina nije obavezna.',
+    'Rođendan se sam ponavlja svake godine dok ga ne obrišeš.',
+    'Ako uključiš podsjetnik, aplikacija te podsjeti dan prije.']],
+  podsjetnici: ['Podsjetnici', [
+    'Podsjetnik uključuješ na pojedinom događaju: otvori ga, dodirni Uredi i uključi Podsjetnik.',
+    'Biraš vrijeme, zvuk i odgodu (snooze).',
+    'Zvuk sigurno zazvoni kad je aplikacija otvorena. Kad je zatvorena, mobitel ga može zakasniti, pa za vrlo važne stvari postavi i obični alarm.',
+    '"Uključi obavijesti" dopušta aplikaciji da ti pošalje obavijest i kad nije na ekranu.']],
+  kopija: ['Sigurnosna kopija', [
+    'Podaci su spremljeni samo na ovom mobitelu. Ako se mobitel izgubi ili pokvari, bez kopije ih nema.',
+    '"Spremi kopiju" napravi malu datoteku. Na mobitelu se otvori izbornik dijeljenja: odaberi OneDrive (ili Google Drive, e-mail) i spremi.',
+    'Na novom mobitelu instaliraj aplikaciju, dodirni "Vrati podatke iz kopije" i odaberi tu datoteku.',
+    'Najbolje je kopiju spremiti jednom tjedno.']]
+};
+const infoBtn = (k) => `<button class="infob" data-act="info" data-k="${k}" aria-label="Pomoć: ${INFO[k][0]}">i</button>`;
+function shInfo() {
+  const [t, list] = INFO[SH.k] || ['Pomoć', []];
+  return `<div class="sheet" role="dialog" aria-label="${t}">${hd(t)}<ol class="infol">${list.map(x => `<li>${x}</li>`).join('')}</ol></div>`;
+}
 function shActs() {
   const it = S.items.find(i => i.id === SH.id); if (!it) { setTimeout(closeSheet); return ''; }
   return `<div class="dlg" role="dialog" aria-label="${esc(it.title)}"><h2 style="margin:0;font-size:22px">${esc(it.title)}</h2>
@@ -857,6 +930,7 @@ const A = {
   dayGo(e) { const n = +e.dataset.n; V.date = n === 0 ? today() : addDays(V.date, n); nav(); },
   weekGo(e) { const n = +e.dataset.n; V.date = n === 0 ? today() : addDays(V.date, n); nav(); },
   welcome() { showWelcome(); },
+  info(e) { if (SH) { hPush(Object.assign(snap(), { sheet: 1 })); SH = { type: 'info', k: e.dataset.k, prev: SH }; ov.classList.remove('center'); drawSheet(); } else openSheet({ type: 'info', k: e.dataset.k }); },
   monthGo(e) { const n = +e.dataset.n; if (n === 0) { V.mAnchor = today().slice(0, 7); V.mSel = today(); } else { const [y, m] = V.mAnchor.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); V.mAnchor = keyOf(d).slice(0, 7); V.mSel = keyOf(d); } V.date = V.mSel; nav(); },
   openDay(e) { V.v = 'dan'; V.date = e.dataset.k; nav(); scrollTo(0, 0); },
   mSel(e) { const k = e.dataset.k, now = Date.now(); if (A._mt && A._mt.k === k && now - A._mt.t < 450) { A._mt = null; return A.openDay(e); } A._mt = { k, t: now }; V.mSel = V.date = k; hReplace(snap()); render(); },
