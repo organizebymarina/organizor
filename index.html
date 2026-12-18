@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Organizator</title>
+<title>OrganizeMe</title>
 <meta name="claude:search" content="Osobni dnevni organizator složen oko radnih smjena: dnevni, tjedni i mjesečni pregled koji dijele iste podatke. Brzi unos smjene, zadaci koji se prenose na sljedeći dan, sitnice bez dana, ponavljajući događaji, rođendani, hrvatski blagdani, bilješke kao popis i zvučni podsjetnici. Topli izgled u krem, kapućino i maslinasto zelenoj boji.">
 <meta name="theme-color" content="#F5EEE1">
 <link rel="manifest" href="manifest.webmanifest">
@@ -581,7 +581,7 @@ ${feat('sitnice', 'Sitnice', 'Male stvari bez dana i vremena, npr. kupiti bateri
 <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="testSound" data-s="zvono">▶ Isprobaj zvuk</button>${('Notification' in window) && !inClaude ? `<button class="btn" data-act="askNotif">${Notification.permission === 'granted' ? 'Obavijesti su uključene' : 'Uključi obavijesti'}</button>` : ''}</div></div>`;
   h += `<div class="card"><h2>Sigurnosna kopija</h2><p>${inClaude ? 'Ovdje u Claudeu podaci se spremaju u tvoj Claude račun.' : 'Podaci su spremljeni samo na ovom mobitelu.'} Jednom tjedno spremi kopiju (npr. na OneDrive), da ništa ne izgubiš ako se mobitel pokvari ili izgubi.</p>
 <button class="btn brown wide" data-act="exportData">Spremi kopiju</button><button class="btn wide" data-act="importData">Vrati podatke iz kopije</button>${S.lastBackup ? `<p>Zadnja kopija: ${shortDate(S.lastBackup)}</p>` : ''}</div>`;
-  h += `<p class="hint">Organizator · verzija 1.1</p>`;
+  h += `<p class="hint">OrganizeMe · verzija 1.2</p>`;
   return h;
 }
 
@@ -1011,7 +1011,7 @@ async function exportData() {
   }
   const file = new File([json], name, { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: 'Organizator kopija' }); done(); toast('Kopija poslana'); return; } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.share({ files: [file], title: 'OrganizeMe kopija' }); done(); toast('Kopija poslana'); return; } catch (e) { if (e.name === 'AbortError') return; }
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000); done(); toast('Kopija preuzeta u Preuzimanja (Downloads)');

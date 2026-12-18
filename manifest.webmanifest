@@ -1,6 +1,6 @@
 {
-  "name": "Organizator",
-  "short_name": "Organizator",
+  "name": "OrganizeMe",
+  "short_name": "OrganizeMe",
   "description": "Osobni organizator složen oko smjena",
   "lang": "hr",
   "start_url": "./",
