@@ -86,7 +86,7 @@ nav .plus{width:58px;height:58px;margin-top:-30px;border-radius:20px;background:
 .wr .tk{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wr .tk.none{color:var(--mut);font-weight:500}
 .dots{display:flex;gap:4px;min-height:8px}.dots i{width:7px;height:7px;border-radius:4px;background:var(--c)}
-.wr .sh{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--mut);flex-shrink:0}
+.wr .sh{display:flex;flex-direction:column;align-items:flex-end;gap:1px;font-size:13px;font-weight:600;color:var(--mut);flex-shrink:0;max-width:40%;text-align:right}.wr .shn{font-size:12px;font-weight:700}.wr .sht{display:flex;align-items:center;gap:4px}
 .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;font-weight:700;color:var(--mut);align-items:center}
 .legend span{display:flex;align-items:center;gap:5px}.legend i{width:10px;height:10px;border-radius:5px;background:var(--c)}
 .legend button{text-decoration:underline;font-weight:700;font-size:12px;min-height:32px}
@@ -98,6 +98,7 @@ nav .plus{width:58px;height:58px;margin-top:-30px;border-radius:20px;background:
 .mc.sun{background:var(--sun)}.mc.out{opacity:.38}.mc.today{border-color:var(--ink)}.mc.sel{background:var(--ink);color:#fff}
 .mc .n{font-size:15px;font-weight:800}.mc .n.h{color:var(--red)}.mc.sel .n.h{color:#FFB4A8}
 .mc .st{font-size:10px;font-weight:800;border-radius:5px;padding:1px 4px;background:var(--olbg);color:var(--old);white-space:nowrap}
+.mc .sn{font-size:9px;font-weight:800;color:var(--ol);max-width:100%;text-align:center;letter-spacing:-.2px;line-height:1.1}.mc.sel .sn{color:#E3E5C9}
 .mc .st.fr{background:var(--brt);color:var(--br)}
 .mc .dots{justify-content:center;flex-wrap:wrap;gap:2px}.mc .dots i{width:6px;height:6px}
 .mc .ni{position:absolute;top:3px;right:3px}
@@ -386,6 +387,7 @@ function itemRow(o) {
 <button class="body" data-act="detail" data-id="${it.id}" data-k="${k}"><span class="tt" style="font-family:${c.font},Manrope,sans-serif">${esc(it.title)}${hasNotes(it) ? ' ' + IC.note : ''}${it.rep ? ' ' + IC.rep : ''}</span>${meta.length ? `<span class="mm">${meta.join(' · ')}</span>` : ''}</button>
 ${right}${time}</div>`;
 }
+const shortName = n => n.replace(/\s*smjena\s*/i, ' ').trim() || n;
 const remTime = it => it.rem ? (it.rem.time || it.time || '09:00') : '';
 
 function render() {
@@ -455,10 +457,10 @@ function viewWeek() {
     const dots = [...new Set(d.list.map(o => catOf(o.it.cat).color))].slice(0, 6).map(c => `<i style="--c:${c}"></i>`).join('') + (d.bd.length ? `<i style="--c:var(--pink)"></i>` : '');
     const anyNote = d.list.some(o => hasNotes(o.it));
     let shTxt = '';
-    if (d.sh) shTxt = d.sh.t === 'slobodan' ? '<span style="color:var(--br);font-weight:700">slobodno</span>' : `${IC.clock}${shortT(d.sh.s)}–${shortT(d.sh.e)}`;
+    if (d.sh) shTxt = d.sh.t === 'slobodan' ? '<span style="color:var(--br);font-weight:700">Slobodan dan</span>' : `<span class="shn">${esc(d.sh.name)}</span><span class="sht">${IC.clock}${shortT(d.sh.s)}–${shortT(d.sh.e)}</span>`;
     h += `<button class="wr${sun ? ' sun' : ''}${k === t ? ' today' : ''}" data-act="openDay" data-k="${k}">
 <div class="dn" style="color:${numColor}"><div>${DK[i]}</div><div>${parse(k).getDate()}</div></div>
-<div class="mid">${special}<div style="display:flex;align-items:center;gap:5px"><div class="tk${d.titles.length ? '' : ' none'}">${d.titles.length ? esc(d.titles.join(' · ')) : (d.list.length ? 'Sve odrađeno' : d.sh ? (d.sh.t === 'slobodan' ? 'Slobodan dan' : esc(d.sh.name)) : 'Ništa upisano')}</div>${anyNote ? IC.note : ''}</div><div class="dots">${dots}</div></div>
+<div class="mid">${special}<div style="display:flex;align-items:center;gap:5px"><div class="tk${d.titles.length ? '' : ' none'}">${d.titles.length ? esc(d.titles.join(' · ')) : (d.list.length ? 'Sve odrađeno' : d.sh ? 'Nema zadataka' : 'Ništa upisano')}</div>${anyNote ? IC.note : ''}</div><div class="dots">${dots}</div></div>
 <div class="sh">${shTxt}</div></button>`;
   }
   h += '</div><p class="hint">Dodirni dan za detalje. Sve što upišeš u bilo kojem pregledu odmah se vidi i u ostalima.</p>';
@@ -480,7 +482,7 @@ function viewMonth() {
     const list = itemsOn(k), sh = shiftOn(k), hol = holidayOn(k), bd = bdaysOn(k);
     const dots = [...new Set(list.map(o => catOf(o.it.cat).color))].slice(0, 4).map(c => `<i style="--c:${c}"></i>`).join('') + (bd.length ? '<i style="--c:var(--pink)"></i>' : '');
     let st = '';
-    if (sh) st = sh.t === 'slobodan' ? '<span class="st fr">slob.</span>' : `<span class="st">${shortT(sh.s)}–${shortT(sh.e)}</span>`;
+    if (sh) st = sh.t === 'slobodan' ? '<span class="st fr">Slobodno</span>' : `<span class="sn">${esc(shortName(sh.name))}</span><span class="st">${shortT(sh.s)}–${shortT(sh.e)}</span>`;
     const lbl = `${d.getDate()}. ${MJG[d.getMonth()]}${hol ? ', ' + hol : ''}${sh ? ', ' + sh.name : ''}${list.length ? ', stavki: ' + list.length : ''}`;
     h += `<button class="mc${i % 7 === 6 ? ' sun' : ''}${out ? ' out' : ''}${k === t ? ' today' : ''}${k === V.mSel ? ' sel' : ''}" data-act="mSel" data-k="${k}" aria-label="${esc(lbl)}"><span class="n${hol || i % 7 === 6 ? ' h' : ''}">${d.getDate()}</span>${st}<span class="dots">${dots}</span>${list.some(o => hasNotes(o.it)) ? `<span class="ni">${IC.note.replace('14', '10').replace('14', '10')}</span>` : ''}</button>`;
   }
