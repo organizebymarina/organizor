@@ -10,7 +10,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Jost:wght@300;400;500;600&family=Manrope:wght@300;400;500;600;700&family=Lora:wght@500;700&family=Caveat:wght@600;700&family=Nunito:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Jost:wght@300;400;500;600&family=Manrope:wght@300;400;500;600;700&family=Lora:wght@500;700&family=Caveat:wght@600;700&family=Nunito:wght@600;800&family=Dancing+Script:wght@500;600;700&display=swap">
 <style>
 :root{color-scheme:light;--bg:#F5EEE1;--card:rgba(255,255,255,.62);--ink:#1A1714;--mut:#7A6B5B;--line:#1A1714;--chip:#ECE2D1;--sun:#EDE3D2;--tint:#EADCC5;--mid:#A8875F;--deep:#5E4430;
 --ol:#5F6B2E;--olbg:#EEF0DF;--old:#3E461E;--olb:#A3AB78;--br:#5E4430;--brt:#E9DAC4;--red:#A8322A;--pink:#B0546A;--hair:1px;--font:Quicksand,system-ui,sans-serif}
@@ -330,10 +330,11 @@ const THEMES = [
   ['kadulja', 'Kadulja', '#EFF1E7', '#E3E7D8', '#D5DBC4', '#E4E8DA', '#DEE4CD', '#929F70', '#4A5530'],
   ['bijela', 'Bijela', '#FBFAF8', '#F2EFEA', '#E6E1D9', '#F1EEE9', '#EFEBE4', '#A39C90', '#1A1714']
 ];
-const APPFONTS = [['Quicksand', 'Quicksand', 'nježan, zaobljen'], ['Jost', 'Jost', 'tanak, moderan'], ['Nunito', 'Nunito', 'mekan, čitljiv'], ['Lora', 'Lora', 'klasičan, s serifima']];
+const APPFONTS = [['Quicksand', 'Quicksand', 'nježan, zaobljen'], ['Jost', 'Jost', 'tanak, moderan'], ['Nunito', 'Nunito', 'mekan, čitljiv'], ['Dancing Script', 'Dancing', 'koso pisan, rukopis']];
 const ff = f => (!f || f === 'Manrope') ? 'var(--font)' : f + ',var(--font)';
 function applyTheme() {
-  document.documentElement.style.setProperty('--font', (S.font || 'Quicksand') + ',system-ui,sans-serif');
+  if (S.font === 'Lora') S.font = 'Dancing Script';
+  document.documentElement.style.setProperty('--font', "'" + (S.font || 'Quicksand') + "',system-ui,sans-serif");
   const t = THEMES.find(x => x[0] === S.theme) || THEMES[0], r = document.documentElement.style;
   r.setProperty('--bg', t[2]); r.setProperty('--sun', t[3]); r.setProperty('--line', '#1A1714'); r.setProperty('--chip', t[5]); r.setProperty('--tint', t[6]); r.setProperty('--mid', t[7]); r.setProperty('--deep', t[8]);
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t[6];
@@ -601,7 +602,7 @@ function viewSettings() {
   h += `<div class="card"><h2>Font</h2><div class="opt big">${APPFONTS.map(f => `<button class="${(S.font || 'Quicksand') === f[0] ? 'on' : ''}" data-act="setFont" data-v="${f[0]}" style="font-family:${f[0]}">${f[1]}<small>${f[2]}</small></button>`).join('')}</div></div>`;
   const feat = (k, title, desc, note) => `<div class="prow" style="border-bottom:var(--hair) solid var(--line)">${tog(F(k), 'feat', '<span style="font-weight:600">' + title + '</span>', 'data-k="' + k + '"')}<p>${desc}</p>${note && !F(k) ? `<p style="font-style:italic">${note}</p>` : ''}</div>`;
   h += `<div class="card"><h2>Funkcije</h2><p>Uključi samo ono što koristiš. Isključivanjem se ništa ne briše.</p>
-${feat('smjene', 'Smjene', 'Hobi, obaveze ili drugi posao uz to, a dan se složi oko nje. Vidi se i u tjednu i u mjesecu.', 'Isključeno: smjene se ne prikazuju nigdje, a dan je običan popis obaveza.')}
+${feat('smjene', 'Smjene', 'Smjenu upišeš jednim dodirom, a dan se složi oko nje. Vidi se i u tjednu i u mjesecu.', 'Isključeno: smjene se ne prikazuju nigdje, a dan je običan popis obaveza.')}
 ${feat('rodjendani', 'Rođendani', 'Upišeš jednom i ponavlja se svake godine. Na taj dan vidi se ružičasta točka, a može te podsjetiti dan prije.', 'Isključeno: rođendani se ne prikazuju i ne podsjećaju.')}
 ${feat('ponavljanje', 'Ponavljajući događaji', 'Npr. trening utorkom i četvrtkom. Kod unosa odabereš "Ponavlja se", dane, razmak u tjednima i koliko puta.', 'Isključeno: novi događaji se ne mogu ponavljati, a već upisana ponavljanja ostaju u kalendaru.')}
 ${feat('sitnice', 'Sitnice', 'Male stvari bez dana i vremena, npr. kupiti baterije. Stoje na dnu dana dok ih ne označiš kao gotove.', 'Isključeno: dio Sitnice se ne prikazuje, a već upisane sitnice čekaju dok je ponovno ne uključiš.')}</div>`;
