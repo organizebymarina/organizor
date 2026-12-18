@@ -522,8 +522,32 @@ function viewSettings() {
 /* ================= sheets ================= */
 let SH = null; // current sheet draft
 const ov = $('#ov');
-function openSheet(obj) { SH = obj; drawSheet(); ov.classList.add('on'); ov.classList.toggle('center', !!obj.center); }
-function closeSheet() { SH = null; ov.classList.remove('on', 'center'); ov.innerHTML = ''; stopSound(); }
+/* history: phone Back button steps back; at the start it asks before leaving */
+let ignorePop = false;
+const snap = () => ({ v: V.v, date: V.date, mAnchor: V.mAnchor, mSel: V.mSel });
+const hPush = st => { try { history.pushState(st, ''); } catch (e) {} };
+const hReplace = st => { try { history.replaceState(st, ''); } catch (e) {} };
+function nav() { if (SH) { closeSheet('nav'); hReplace(snap()); } else hPush(snap()); remView(); render(); }
+function openSheet(obj, noPush) { if (!SH && !noPush) hPush(Object.assign(snap(), { sheet: 1 })); SH = obj; drawSheet(); ov.classList.add('on'); ov.classList.toggle('center', !!obj.center); }
+function closeSheet(how) {
+  const was = !!SH; SH = null; ov.classList.remove('on', 'center'); ov.innerHTML = ''; stopSound();
+  if (was && how !== 'pop' && how !== 'nav' && history.state && history.state.sheet) { ignorePop = true; history.back(); }
+}
+let leaving = false;
+addEventListener('popstate', e => {
+  if (ignorePop) { ignorePop = false; return; }
+  if (leaving) return;
+  if (SH) closeSheet('pop');
+  const st = e.state;
+  if (!st || st.root) {
+    openSheet({ type: 'confirm', center: true, title: 'Želiš li zaista izaći iz organizatora?', text: '', opts: [
+      { label: 'Ostani', cls: 'dark', fn: () => { closeSheet('pop'); hPush(snap()); } },
+      { label: 'Izađi', cls: 'danger', fn: () => { closeSheet('pop'); leaving = true; try { window.close(); } catch (x) {} history.back(); setTimeout(() => { leaving = false; toast('Pritisni natrag još jednom za izlaz'); }, 400); } }
+    ], exit: true }, true);
+    return;
+  }
+  Object.assign(V, { v: st.v, date: st.date, mAnchor: st.mAnchor, mSel: st.mSel }); render();
+});
 function drawSheet() {
   if (!SH) return;
   const fn = { add: shAdd, shift: shShift, item: shItem, detail: shDetail, cat: shCat, bd: shBd, confirm: shConfirm, alarm: shAlarm, backup: shBackup }[SH.type];
@@ -669,7 +693,7 @@ ${up.length ? `<div class="fl"><span class="lab">Nadolazeći rođendani</span>${
 
 function shConfirm() {
   return `<div class="dlg" role="alertdialog" aria-label="${esc(SH.title)}"><h2 style="margin:0;font-size:20px">${esc(SH.title)}</h2>${SH.text ? `<p class="hint">${esc(SH.text)}</p>` : ''}
-${SH.opts.map((o, i) => `<button class="btn ${o.cls || ''} wide" data-act="cf" data-i="${i}">${esc(o.label)}</button>`).join('')}<button class="btn ghost wide" data-act="close">Odustani</button></div>`;
+${SH.opts.map((o, i) => `<button class="btn ${o.cls || ''} wide" data-act="cf" data-i="${i}">${esc(o.label)}</button>`).join('')}${SH.exit ? '' : '<button class="btn ghost wide" data-act="close">Odustani</button>'}</div>`;
 }
 function confirmBox(title, text, opts) { openSheet({ type: 'confirm', center: true, title, text, opts }); }
 
@@ -709,12 +733,12 @@ function setShift(k, t, s, e, n) {
 }
 
 const A = {
-  go(e) { V.v = e.dataset.v; if (V.v === 'dan') V.date = today(); if (V.v === 'tjedan') V.date = today(); if (V.v === 'mjesec') { V.mAnchor = today().slice(0, 7); V.mSel = today(); } remView(); closeSheet(); render(); scrollTo(0, 0); },
-  dayGo(e) { const n = +e.dataset.n; V.date = n === 0 ? today() : addDays(V.date, n); render(); },
-  weekGo(e) { const n = +e.dataset.n; V.date = n === 0 ? today() : addDays(V.date, n); render(); },
-  monthGo(e) { const n = +e.dataset.n; if (n === 0) { V.mAnchor = today().slice(0, 7); V.mSel = today(); } else { const [y, m] = V.mAnchor.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); V.mAnchor = keyOf(d).slice(0, 7); V.mSel = keyOf(d); } render(); },
-  openDay(e) { V.v = 'dan'; V.date = e.dataset.k; closeSheet(); render(); scrollTo(0, 0); },
-  mSel(e) { V.mSel = e.dataset.k; render(); },
+  go(e) { const v = e.dataset.v; if (v === 'dan' || (V.v === v && !SH)) V.date = today(); V.v = v; if (v === 'mjesec') { V.mAnchor = V.date.slice(0, 7); V.mSel = V.date; } nav(); scrollTo(0, 0); },
+  dayGo(e) { const n = +e.dataset.n; V.date = n === 0 ? today() : addDays(V.date, n); nav(); },
+  weekGo(e) { const n = +e.dataset.n; V.date = n === 0 ? today() : addDays(V.date, n); nav(); },
+  monthGo(e) { const n = +e.dataset.n; if (n === 0) { V.mAnchor = today().slice(0, 7); V.mSel = today(); } else { const [y, m] = V.mAnchor.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); V.mAnchor = keyOf(d).slice(0, 7); V.mSel = keyOf(d); } V.date = V.mSel; nav(); },
+  openDay(e) { V.v = 'dan'; V.date = e.dataset.k; nav(); scrollTo(0, 0); },
+  mSel(e) { V.mSel = V.date = e.dataset.k; hReplace(snap()); render(); },
   close() { closeSheet(); },
   addMenu() { openSheet({ type: 'add', k: V.v === 'mjesec' ? V.mSel : V.date }); },
   quickShift(e) { const t = e.dataset.t, p = S.presets[t]; setShift(e.dataset.k, t, p && p.s, p && p.e); render(); toast('Smjena upisana'); },
@@ -943,6 +967,8 @@ setInterval(() => { if (today() !== lastDay) { if (V.date === lastDay) V.date = 
 
 /* ================= start ================= */
 pruneFired();
+if (V.v === 'mjesec') { V.mAnchor = V.date.slice(0, 7); V.mSel = V.date; }
+hReplace({ root: 1 }); hPush(snap());
 render();
 setTimeout(checkAlarms, 1500);
 initCloud();
