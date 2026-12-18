@@ -200,6 +200,17 @@ textarea.inp{height:auto;min-height:70px;padding:10px 14px}
 .wkstrip button b{display:block;font-family:var(--font);font-size:18px;font-weight:600}
 .wkstrip button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .wkstrip button.sun{background:var(--sun)}.wkstrip button.sun.on{background:var(--ink)}
+.wel{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 30px calc(30px + env(safe-area-inset-bottom));text-align:center;animation:welIn .5s ease}
+.wel.out{opacity:0;transition:opacity .35s}
+@keyframes welIn{from{opacity:0}to{opacity:1}}
+.wel .logo{width:96px;height:96px;border-radius:24px;overflow:hidden;margin-bottom:26px}
+.wel .hi{font-size:14px;color:var(--mut);letter-spacing:1.6px;text-transform:uppercase}
+.wel h1{font-size:38px;font-weight:500;margin:6px 0 8px}
+.wel .tag{color:var(--mut);font-size:16px;margin:0 0 30px}
+.wel ul{list-style:none;padding:0;margin:0 0 36px;width:100%;max-width:330px;border-top:var(--hair) solid var(--line);text-align:left}
+.wel li{display:flex;gap:14px;align-items:center;padding:13px 4px;border-bottom:var(--hair) solid var(--line);font-size:15px}
+.wel li svg{flex-shrink:0;color:var(--ol)}
+.wel .go{min-height:50px;padding:0 46px;border-radius:25px;background:var(--ink);color:var(--bg);font-size:16px;font-weight:500}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -581,7 +592,7 @@ ${feat('sitnice', 'Sitnice', 'Male stvari bez dana i vremena, npr. kupiti bateri
 <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="testSound" data-s="zvono">▶ Isprobaj zvuk</button>${('Notification' in window) && !inClaude ? `<button class="btn" data-act="askNotif">${Notification.permission === 'granted' ? 'Obavijesti su uključene' : 'Uključi obavijesti'}</button>` : ''}</div></div>`;
   h += `<div class="card"><h2>Sigurnosna kopija</h2><p>${inClaude ? 'Ovdje u Claudeu podaci se spremaju u tvoj Claude račun.' : 'Podaci su spremljeni samo na ovom mobitelu.'} Jednom tjedno spremi kopiju (npr. na OneDrive), da ništa ne izgubiš ako se mobitel pokvari ili izgubi.</p>
 <button class="btn brown wide" data-act="exportData">Spremi kopiju</button><button class="btn wide" data-act="importData">Vrati podatke iz kopije</button>${S.lastBackup ? `<p>Zadnja kopija: ${shortDate(S.lastBackup)}</p>` : ''}</div>`;
-  h += `<p class="hint">OrganizeMe · verzija 1.2</p>`;
+  h += `<p class="hint">OrganizeMe · verzija 1.2 · <button data-act="welcome" style="text-decoration:underline;color:inherit;font-size:inherit">Prikaži dobrodošlicu</button></p>`;
   return h;
 }
 
@@ -806,6 +817,7 @@ const A = {
   go(e) { const v = e.dataset.v; if (v === 'dan' || (V.v === v && !SH)) V.date = today(); V.v = v; if (v === 'mjesec') { V.mAnchor = V.date.slice(0, 7); V.mSel = V.date; } nav(); scrollTo(0, 0); },
   dayGo(e) { const n = +e.dataset.n; V.date = n === 0 ? today() : addDays(V.date, n); nav(); },
   weekGo(e) { const n = +e.dataset.n; V.date = n === 0 ? today() : addDays(V.date, n); nav(); },
+  welcome() { showWelcome(); },
   monthGo(e) { const n = +e.dataset.n; if (n === 0) { V.mAnchor = today().slice(0, 7); V.mSel = today(); } else { const [y, m] = V.mAnchor.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); V.mAnchor = keyOf(d).slice(0, 7); V.mSel = keyOf(d); } V.date = V.mSel; nav(); },
   openDay(e) { V.v = 'dan'; V.date = e.dataset.k; nav(); scrollTo(0, 0); },
   mSel(e) { V.mSel = V.date = e.dataset.k; hReplace(snap()); render(); },
@@ -1092,6 +1104,25 @@ if (V.v === 'mjesec') { V.mAnchor = V.date.slice(0, 7); V.mSel = V.date; }
 hReplace({ root: 1 }); hPush(snap());
 render();
 setTimeout(checkAlarms, 1500);
+/* welcome screen, shown once per device */
+const WEL = 'organizeme.welcomed';
+function showWelcome() {
+  const ico = (d) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const w = document.createElement('div');
+  w.className = 'wel'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Dobro došli u OrganizeMe');
+  w.innerHTML = `<div class="logo"><img src="icon-maskable.png" width="96" height="96" alt=""></div>
+<div class="hi">Dobro došli u</div><h1>OrganizeMe</h1><p class="tag">Tvoj dan, složen oko smjene.</p>
+<ul>
+<li>${ico('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>')}Smjenu upišeš jednim dodirom</li>
+<li>${ico('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>')}Dan se sam složi po vremenu</li>
+<li>${ico('<path d="M5 7h14M5 12h14M5 17h9"/>')}Sitnice čekaju dok ih ne odradiš</li>
+<li>${ico('<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>')}${typeof inClaude !== 'undefined' && inClaude ? 'Podaci se čuvaju u tvom računu' : 'Podaci ostaju samo kod tebe'}</li>
+</ul>
+<button class="go">Započni</button>`;
+  document.body.appendChild(w);
+  w.querySelector('.go').addEventListener('click', () => { try { localStorage.setItem(WEL, '1'); } catch (e) {} w.classList.add('out'); setTimeout(() => w.remove(), 360); });
+}
+try { if (!localStorage.getItem(WEL)) showWelcome(); } catch (e) {}
 initCloud();
 if ('serviceWorker' in navigator && !inClaude && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
