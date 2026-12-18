@@ -50,7 +50,7 @@ h1,h2,.wr .dn,.mc .n,.wkstrip b{font-variant-numeric:lining-nums;font-feature-se
 .sec .chips{margin-bottom:8px}
 .mini{width:30px;height:30px;border-radius:50%;border:var(--hair) solid var(--line);font-size:17px;line-height:1;color:var(--ink);display:grid;place-items:center;margin:-8px 0}
 .sitsec{margin-top:auto;padding-top:18px}
-.sitsec .sech{color:var(--ink);font-weight:700}.sec>.qa{margin-bottom:8px}
+.sitsec .sech{color:var(--ink);font-weight:700;font-size:13.5px}.sec>.qa{margin-bottom:8px}
 .sec>.shift,.sec>.it{margin-bottom:8px}
 .sech{display:flex;justify-content:space-between;font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:1.4px;padding:10px 2px 6px}
 .it{display:flex;align-items:center;gap:10px;background:var(--card);border:var(--hair) solid var(--line);border-radius:14px;padding:4px 14px 4px 4px;min-height:56px}
@@ -72,10 +72,10 @@ h1,h2,.wr .dn,.mc .n,.wkstrip b{font-variant-numeric:lining-nums;font-feature-se
 .empty{font-size:14px;color:var(--mut);padding:6px 2px;font-style:italic}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .sitsec .chips{flex-direction:column;flex-wrap:nowrap;gap:0;border-top:var(--hair) solid var(--line)}
-.sit{display:flex;align-items:center;gap:4px;background:transparent;border-bottom:var(--hair) solid var(--line);padding:0 4px 0 0;font-size:15px;font-weight:600;min-height:46px;width:100%}
+.sit{display:flex;align-items:center;gap:4px;background:transparent;border-bottom:var(--hair) solid var(--line);padding:0 4px 0 0;font-size:15px;font-weight:600;min-height:34px;width:100%}
 .sit .tx{flex:1;font-weight:600}
 .sit .box{width:16px;height:16px;border-radius:50%}
-.sit .sbtn{width:34px;height:40px;display:grid;place-items:center}
+.sit .sbtn{width:34px;height:32px;display:grid;place-items:center}
 .sit.done .tx{text-decoration:line-through;color:var(--mut)}
 .qa{display:flex;gap:8px}
 .qa input{flex:1;height:46px;border-radius:14px;border:var(--hair) solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
@@ -480,7 +480,7 @@ function viewDay() {
   h += `<div class="sec sitsec"><div class="sech" style="align-items:center"><span>Sitnice${sits.filter(i => !i.done).length ? ' · ' + sits.filter(i => !i.done).length : ''}</span><button class="mini" data-act="qsToggle" aria-label="${V.qsOpen ? 'Zatvori dodavanje sitnice' : 'Dodaj sitnicu'}">${V.qsOpen ? '−' : '+'}</button></div><div class="chips">`;
   for (const i of sits) {
     const c = catOf(i.cat === undefined ? 'sitnice' : i.cat);
-    h += `<span class="sit${i.done ? ' done' : ''}"><button class="sbtn" data-act="toggle" data-id="${i.id}" data-k="${k}" aria-label="${i.done ? 'Vrati' : 'Gotovo'}: ${esc(i.title)}"><span class="box${c.look === 'krug' ? ' round' : ''}${i.done ? ' on' : ''}" style="--c:${c.color}">${i.done ? IC.check : ''}</span></button><button class="tx" data-act="detail" data-id="${i.id}" data-k="${k}" style="font-family:${ff(c.font)};min-height:40px;text-align:left">${esc(i.title)}${hasNotes(i) ? ' ' + IC.note : ''}</button></span>`;
+    h += `<span class="sit${i.done ? ' done' : ''}"><button class="sbtn" data-act="toggle" data-id="${i.id}" data-k="${k}" aria-label="${i.done ? 'Vrati' : 'Gotovo'}: ${esc(i.title)}"><span class="box${c.look === 'krug' ? ' round' : ''}${i.done ? ' on' : ''}" style="--c:${c.color}">${i.done ? IC.check : ''}</span></button><button class="tx" data-act="detail" data-id="${i.id}" data-k="${k}" style="font-family:${ff(c.font)};min-height:32px;text-align:left">${esc(i.title)}${hasNotes(i) ? ' ' + IC.note : ''}</button></span>`;
   }
   h += `</div>${V.qsOpen ? `<form class="qa" data-form="quickSit"><input id="qs-in" placeholder="Nova sitnica…" aria-label="Nova sitnica" autocomplete="off"><button type="submit">Dodaj</button></form>` : ''}</div>`;
   }
