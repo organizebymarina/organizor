@@ -722,7 +722,6 @@ function shDetail() {
   h += `<div class="fl"><div class="sech"><span>Bilješke · šalabahter</span><span>${it.notes.length ? done + ' od ' + it.notes.length : ''}</span></div>`;
   h += it.notes.map((n, i) => `<div class="note${n.d ? ' done' : ''}"><button class="chk" data-act="tNote" data-i="${i}" aria-label="${n.d ? 'Vrati' : 'Odrađeno'}: ${esc(n.t)}"><span class="box${n.d ? ' on' : ''}" style="--c:var(--br)">${n.d ? IC.check : ''}</span></button><span class="tx">${esc(n.t)}</span></div>`).join('');
   h += `<form class="qa" data-form="detNote"><input id="dn-in" placeholder="Nova bilješka…" aria-label="Nova bilješka" autocomplete="off"><button type="submit">+</button></form></div>`;
-  h += `<button class="btn brown wide" data-act="toggle" data-id="${it.id}" data-k="${k}" data-stay="1">${d ? 'Vrati kao neodrađeno' : 'Označi kao odrađeno'}</button>`;
   h += `<div class="two"><button class="btn" data-act="editItem" data-id="${it.id}">Uredi</button><button class="btn danger" data-act="itDel" data-id="${it.id}" data-k="${k}">Obriši</button></div>`;
   return h + '</div>';
 }
