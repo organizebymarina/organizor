@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OrganizeMe</title>
 <meta name="claude:search" content="Osobni dnevni organizator složen oko radnih smjena: dnevni, tjedni i mjesečni pregled koji dijele iste podatke. Brzi unos smjene, zadaci koji se prenose na sljedeći dan, sitnice bez dana, ponavljajući događaji, rođendani, hrvatski blagdani, bilješke kao popis i zvučni podsjetnici. Topli izgled u krem, kapućino i maslinasto zelenoj boji.">
+<meta name="supported-color-schemes" content="light only">
 <meta name="theme-color" content="#F5EEE1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -253,6 +254,8 @@ nav button{font-size:12px!important;font-weight:600!important;color:var(--ink)!i
 .top h1 .infob{width:22px;height:22px;font-size:13px;vertical-align:6px}
 .infol{margin:6px 0 4px;padding-left:22px;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.45}
 .infol li::marker{color:var(--mid);font-weight:700}
+/* tells Samsung Internet & co. the page handles dark mode itself, so they don't force-darken it */
+@media (prefers-color-scheme:dark){:root{color-scheme:only light}html,body{background-color:var(--bg);color:var(--ink)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
