@@ -48,6 +48,7 @@ h1,h2,.wr .dn,.mc .n,.wkstrip b{font-variant-numeric:lining-nums;font-feature-se
 .banner svg{stroke-width:1.6}
 .sec{display:flex;flex-direction:column;gap:0}
 .sec .chips{margin-bottom:8px}
+.mini{width:30px;height:30px;border-radius:50%;border:var(--hair) solid var(--line);font-size:17px;line-height:1;color:var(--ink);display:grid;place-items:center;margin:-8px 0}
 .sitsec{margin-top:auto;padding-top:18px;border-top:var(--hair) solid var(--line)}.sec>.qa{margin-bottom:8px}
 .sec>.shift,.sec>.it{margin-bottom:8px}
 .sech{display:flex;justify-content:space-between;font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:1.4px;padding:10px 2px 6px}
@@ -118,6 +119,7 @@ nav .plus svg{stroke-width:1.8;width:22px;height:22px}
 .mc .sn{font-size:9px;font-weight:600;color:var(--ol);max-width:100%;text-align:center;letter-spacing:.1px;line-height:1.1}
 .mc .dots{justify-content:center;flex-wrap:wrap;gap:2px}.mc .dots i{width:4px;height:4px}
 .mc .ni{position:absolute;top:3px;right:3px}
+.mpanel{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .panel{background:var(--card);border:var(--hair) solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .panel h2{margin:0;font-size:22px}
 .panel .row{display:flex;gap:8px;flex-wrap:wrap}
@@ -472,12 +474,12 @@ function viewDay() {
 
   if (F('sitnice')) {
   const sits = S.items.filter(i => i.kind === 'sitnica' && (!i.done || i.doneDate === k));
-  h += `<div class="sec sitsec"><div class="sech"><span>Sitnice · bez vremena i dana</span><span>${sits.filter(i => !i.done).length}</span></div><div class="chips">`;
+  h += `<div class="sec sitsec"><div class="sech" style="align-items:center"><span>Sitnice · bez vremena i dana${sits.filter(i => !i.done).length ? ' · ' + sits.filter(i => !i.done).length : ''}</span><button class="mini" data-act="qsToggle" aria-label="${V.qsOpen ? 'Zatvori dodavanje sitnice' : 'Dodaj sitnicu'}">${V.qsOpen ? '−' : '+'}</button></div><div class="chips">`;
   for (const i of sits) {
     const c = catOf(i.cat === undefined ? 'sitnice' : i.cat);
     h += `<span class="sit${i.done ? ' done' : ''}"><button class="sbtn" data-act="toggle" data-id="${i.id}" data-k="${k}" aria-label="${i.done ? 'Vrati' : 'Gotovo'}: ${esc(i.title)}"><span class="box${c.look === 'krug' ? ' round' : ''}${i.done ? ' on' : ''}" style="--c:${c.color}">${i.done ? IC.check : ''}</span></button><button class="tx" data-act="detail" data-id="${i.id}" data-k="${k}" style="font-family:${ff(c.font)};min-height:40px;text-align:left">${esc(i.title)}${hasNotes(i) ? ' ' + IC.note : ''}</button></span>`;
   }
-  h += `</div>${V.qsOpen ? `<form class="qa" data-form="quickSit"><input id="qs-in" placeholder="Nova sitnica…" aria-label="Nova sitnica" autocomplete="off"><button type="submit">Dodaj</button></form><button type="button" class="pill" data-act="qsToggle" style="align-self:flex-start">Gotovo</button>` : `<button class="btn" data-act="qsToggle" style="align-self:flex-start;min-height:38px;font-size:13px;padding:0 14px">+ Dodaj sitnicu</button>`}</div>`;
+  h += `</div>${V.qsOpen ? `<form class="qa" data-form="quickSit"><input id="qs-in" placeholder="Nova sitnica…" aria-label="Nova sitnica" autocomplete="off"><button type="submit">Dodaj</button></form>` : ''}</div>`;
   }
   return h;
 }
@@ -530,17 +532,17 @@ function viewMonth() {
     const dots = [...new Set(list.map(o => catOf(o.it.cat).color))].slice(0, 4).map(c => `<i style="--c:${c}"></i>`).join('') + (bd.length ? '<i style="--c:var(--pink)"></i>' : '');
     let st = '';
     if (sh) st = sh.t === 'slobodan' ? '<span class="st fr">Slobodno</span>' : `<span class="sn">${esc(shortName(sh.name))}</span><span class="st">${shortT(sh.s)}–${shortT(sh.e)}</span>`;
-    const lbl = `${d.getDate()}. ${MJG[d.getMonth()]}${hol ? ', ' + hol : ''}${sh ? ', ' + sh.name : ''}${list.length ? ', stavki: ' + list.length : ''}`;
+    const lbl = `${d.getDate()}. ${MJG[d.getMonth()]}${hol ? ', ' + hol : ''}${sh ? ', ' + sh.name : ''}${list.length ? ', događaja: ' + list.length : ''}`;
     h += `<button class="mc${i % 7 === 6 ? ' sun' : ''}${out ? ' out' : ''}${k === t ? ' today' : ''}${k === V.mSel ? ' sel' : ''}" data-act="mSel" data-k="${k}" aria-label="${esc(lbl)}"><span class="n${hol || i % 7 === 6 ? ' h' : ''}">${d.getDate()}</span>${st}<span class="dots">${dots}</span>${list.some(o => hasNotes(o.it)) ? `<span class="ni">${IC.note.replace('14', '10').replace('14', '10')}</span>` : ''}</button>`;
   }
   h += '</div>';
   const k = V.mSel, sh = shownShift(k), hol = holidayOn(k), list = itemsOn(k), bd = shownBd(k);
-  h += `<div class="panel"><h2>${longDate(k)}</h2>`;
+  h += `<div class="mpanel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0;font-size:20px;font-weight:500">${longDate(k)}</h2><button class="pill" data-act="openDay" data-k="${k}">Otvori dan</button></div>`;
   if (hol) h += `<div class="banner hol">${IC.flag}${esc(hol)}</div>`;
   for (const b of bd) h += `<div class="banner bd">${IC.cake}Rođendan: ${esc(b.name)}</div>`;
   if (F('smjene')) h += `<div class="pl" style="font-weight:500;color:${sh ? (sh.t === 'slobodan' ? 'var(--br)' : 'var(--ol)') : 'var(--mut)'}">${sh ? (sh.t === 'slobodan' ? 'Slobodan dan' : esc(sh.name) + ' · ' + hhmm(sh.s) + '–' + hhmm(sh.e)) : 'Smjena nije upisana'}</div>`;
-  h += list.length ? list.map(itemRow).join('') : '<div class="empty">Nema stavki.</div>';
-  h += `<div class="row"><button class="btn dark" data-act="openDay" data-k="${k}">Otvori dan</button>${F('smjene') ? `<button class="btn olive" data-act="shiftSheet" data-k="${k}">${sh ? 'Promijeni smjenu' : '+ Smjena'}</button>` : ''}<button class="btn" data-act="newItem" data-k="${k}">+ Stavka</button>${F('rodjendani') ? `<button class="btn" data-act="bdSheet" data-k="${k}">+ Rođendan</button>` : ''}</div></div>`;
+  h += list.length ? list.map(itemRow).join('') : '<div class="empty">Nema događaja.</div>';
+  h += `<button class="btn" data-act="addMenu" style="align-self:flex-start;min-height:38px;font-size:13px;padding:0 14px">+ Dodaj događaj</button></div>`;
   h += '<p class="hint">Sve je povezano. Što upišeš ovdje, odmah se vidi u danu i tjednu, i obrnuto.</p>';
   return h;
 }
@@ -553,7 +555,7 @@ function viewSettings() {
   h += `<div class="card"><h2>Funkcije</h2><p>Uključi samo ono što koristiš. Isključivanjem se ništa ne briše: kad je ponovno uključiš, sve je opet tu.</p>
 ${feat('smjene', 'Smjene', 'Dan se slaže oko tvoje smjene. Smjenu upišeš jednim dodirom, a obaveze se poredaju prije, za vrijeme i poslije nje. Naziv i vrijeme smjene vide se i u tjednu i u mjesecu.', 'Isključeno: smjene se ne prikazuju nigdje, a dan je običan popis obaveza.')}
 ${feat('rodjendani', 'Rođendani', 'Rođendan upišeš jednom (ime, dan i mjesec) i sam se ponavlja svake godine dok ga ne obrišeš. Na taj dan vidi se natpis i ružičasta točka, a može te i podsjetiti dan prije.', 'Isključeno: rođendani se ne prikazuju i ne podsjećaju.')}
-${feat('ponavljanje', 'Ponavljajući događaji', 'Za ono što se ponavlja, npr. trening utorkom i četvrtkom. Kod unosa odabereš "Ponavlja se", pa dane u tjednu, svakih koliko tjedana i koliko puta (ili do daljnjeg).', 'Isključeno: nove stavke se ne mogu ponavljati, a već upisana ponavljanja ostaju u kalendaru.')}
+${feat('ponavljanje', 'Ponavljajući događaji', 'Za ono što se ponavlja, npr. trening utorkom i četvrtkom. Kod unosa odabereš "Ponavlja se", pa dane u tjednu, svakih koliko tjedana i koliko puta (ili do daljnjeg).', 'Isključeno: novi događaji se ne mogu ponavljati, a već upisana ponavljanja ostaju u kalendaru.')}
 ${feat('sitnice', 'Sitnice', 'Male stvari bez dana i vremena, npr. kupiti baterije. Stoje skroz dolje u danu i vide se svaki dan dok ih ne označiš kao gotove. Upisuješ ih brzo, samo tekstom.', 'Isključeno: dio Sitnice se ne prikazuje, a već upisane sitnice čekaju dok je ponovno ne uključiš.')}</div>`;
   h += `<div class="card"><h2>Kategorije</h2><p>Boja, izgled, font i ime. Možeš ih mijenjati, dodavati i brisati.</p>`;
   for (const c of S.cats) h += `<button class="lrow" data-act="catSheet" data-id="${c.id}"><span class="box${c.look === 'krug' ? ' round' : ''}" style="--c:${c.color};${c.look === 'puna' ? 'background:' + c.color : ''}"></span><span class="nm" style="font-family:${ff(c.font)}">${esc(c.name)}</span><span class="sub">uredi ›</span></button>`;
@@ -621,7 +623,7 @@ const tog = (on, act, label, extra = '') => `<button class="tog${on ? ' on' : ''
 function shAdd() {
   return `<div class="sheet" role="dialog" aria-label="Dodaj">${hd('Što dodaješ?')}<p class="hint">${longDate(SH.k)}</p>
 <div class="opt big">
-<button data-act="newItem" data-k="${SH.k}">Zadatak ili događaj<small>za određeni dan, može se ponavljati</small></button>
+<button data-act="newItem" data-k="${SH.k}">Događaj ili zadatak<small>za određeni dan${F('ponavljanje') ? ', može se ponavljati' : ''}</small></button>
 ${F('smjene') ? `<button class="sh" data-act="shiftSheet" data-k="${SH.k}">Smjena<small>tvoje smjene ili posebna</small></button>` : ''}
 ${F('sitnice') ? '<button data-act="newSit">Sitnica<small>bez dana i vremena</small></button>' : ''}
 ${F('rodjendani') ? `<button data-act="bdSheet" data-k="${SH.k}">Rođendan<small>ponavlja se svake godine</small></button>` : ''}
@@ -668,14 +670,14 @@ function repPreview(r) {
 }
 function shItem() {
   const d = SH.d;
-  let h = `<div class="sheet" role="dialog" aria-label="Stavka">${hd(SH.isNew ? (d.mode === 'sit' ? 'Nova sitnica' : 'Novi događaj ili zadatak') : 'Uredi stavku', 'Odustani')}
+  let h = `<div class="sheet" role="dialog" aria-label="Događaj">${hd(SH.isNew ? (d.mode === 'sit' ? 'Nova sitnica' : 'Novi događaj ili zadatak') : 'Uredi događaj', 'Odustani')}
 <div class="fl"><label for="it-t">Naziv</label><input class="inp" id="it-t" data-f="title" value="${esc(d.title)}" placeholder="npr. Trening koji vodim" autocomplete="off"></div>
 <div class="fl"><span class="lab">Kategorija</span>${catChips(d.cat)}</div>
 <div class="fl"><span class="lab">Kada</span><div class="seg"><button class="${d.mode === 'dan' ? 'on' : ''}" data-act="itMode" data-v="dan">Jedan dan</button>${F('ponavljanje') || d.mode === 'rep' ? `<button class="${d.mode === 'rep' ? 'on' : ''}" data-act="itMode" data-v="rep">Ponavlja se</button>` : ''}${F('sitnice') || d.mode === 'sit' ? `<button class="${d.mode === 'sit' ? 'on' : ''}" data-act="itMode" data-v="sit">Sitnica</button>` : ''}</div></div>`;
   if (d.mode === 'dan') h += `<div class="fl"><label for="it-d">Datum</label><input class="inp" type="date" id="it-d" data-f="date" value="${d.date}"></div>`;
   if (d.mode !== 'sit') {
     h += `<div class="card"><span class="lab">Vrijeme događaja (nije obavezno)</span><div class="two"><div class="fl"><label for="it-tm">Od</label><input class="inp" type="time" id="it-tm" data-f="time" value="${d.time || ''}"></div>
-<div class="fl"><label for="it-en">Do</label><input class="inp" type="time" id="it-en" data-f="end" value="${d.end || ''}"></div></div>${d.time ? `<button class="pill" data-act="clrTime" style="align-self:flex-start">Makni vrijeme</button>` : '<p class="hint">Dodirni polje Od i odaberi sat. Bez vremena stavka stoji na popisu dana.</p>'}</div>`;
+<div class="fl"><label for="it-en">Do</label><input class="inp" type="time" id="it-en" data-f="end" value="${d.end || ''}"></div></div>${d.time ? `<button class="pill" data-act="clrTime" style="align-self:flex-start">Makni vrijeme</button>` : '<p class="hint">Dodirni polje Od i odaberi sat. Bez vremena događaj stoji na vrhu dana.</p>'}</div>`;
   }
   if (d.mode === 'sit') h += `<p class="hint">Sitnica nema dan ni vrijeme. Vidi se svaki dan dok je ne označiš kao gotovu.</p>`;
   if (d.mode === 'rep') {
@@ -699,7 +701,7 @@ function shItem() {
   h += `</div>`;
   // notes
   h += `<div class="fl"><span class="lab">Bilješke · šalabahter</span>${d.notes.map((n, i) => `<div class="note"><button class="chk" data-act="dNote" data-i="${i}" aria-label="Označi bilješku"><span class="box${n.d ? ' on' : ''}" style="--c:var(--br)">${n.d ? IC.check : ''}</span></button><input data-f="note.${i}" value="${esc(n.t)}" aria-label="Bilješka ${i + 1}"><button class="chk" data-act="rmNote" data-i="${i}" aria-label="Obriši bilješku">${IC.x}</button></div>`).join('')}
-<button class="btn ghost" data-act="addNote">+ Dodaj bilješku</button><p class="hint">U kalendaru se vidi samo ikonica bilješke. Sadržaj vidiš tek kad otvoriš stavku.</p></div>`;
+<button class="btn ghost" data-act="addNote">+ Dodaj bilješku</button><p class="hint">U kalendaru se vidi samo ikonica bilješke. Sadržaj vidiš tek kad otvoriš događaj.</p></div>`;
   h += `<button class="btn dark wide" data-act="itSave">Spremi</button>`;
   if (!SH.isNew) h += `<button class="btn danger wide" data-act="itDel">Obriši</button>`;
   return h + '</div>';
@@ -710,7 +712,7 @@ function shDetail() {
   const k = SH.k, c = catOf(it.cat), d = it.kind === 'sitnica' ? it.done : isDone(it, k);
   const meta = [c.id ? esc(c.name) : null, it.kind === 'sitnica' ? 'sitnica' : shortDate(k), it.time ? hhmm(it.time) + (it.end ? '–' + hhmm(it.end) : '') : null].filter(Boolean).join(' · ');
   const done = it.notes.filter(n => n.d).length;
-  let h = `<div class="sheet" role="dialog" aria-label="Stavka"><div class="hd"><div class="sub">${meta}</div><button class="pill" data-act="close">Zatvori</button></div>
+  let h = `<div class="sheet" role="dialog" aria-label="Događaj"><div class="hd"><div class="sub">${meta}</div><button class="pill" data-act="close">Zatvori</button></div>
 <h2 style="font-family:${ff(c.font)}">${esc(it.title)}</h2>`;
   if (it.rep) h += `<p class="hint">${IC.rep} Ponavlja se: ${it.rep.days.map(i => DK[i]).join(', ')}${it.rep.every > 1 ? ', svakih ' + it.rep.every + ' tjedna' : ''}${it.rep.count ? ', ' + it.rep.count + ' puta' : ', do daljnjeg'}</p>`;
   if (it.rem && it.rem.on) h += `<p class="hint">${IC.bell} Podsjetnik ${it.rem.before ? 'dan prije' : ''} u ${hhmm(remTime(it))}</p>`;
@@ -725,7 +727,7 @@ function shDetail() {
 function shCat() {
   const d = SH.d, locked = d.locked;
   let h = `<div class="sheet" role="dialog" aria-label="Kategorija">${hd(SH.isNew ? 'Nova kategorija' : 'Uredi kategoriju', 'Odustani')}
-<div class="prev" style="display:flex;align-items:center;gap:12px;${d.look === 'puna' ? 'background:' + d.color + '22' : ''}"><span class="box${d.look === 'krug' ? ' round' : ''}" style="--c:${d.color}"></span><span style="flex:1;font-weight:500;font-family:${ff(d.font)};font-size:16px">Primjer stavke</span>${d.look === 'oznaka' ? `<span class="tag" style="--c:${d.color}">${esc(d.name || 'Ime')}</span>` : `<span class="sub">${esc(d.name)}</span>`}</div>
+<div class="prev" style="display:flex;align-items:center;gap:12px;${d.look === 'puna' ? 'background:' + d.color + '22' : ''}"><span class="box${d.look === 'krug' ? ' round' : ''}" style="--c:${d.color}"></span><span style="flex:1;font-weight:500;font-family:${ff(d.font)};font-size:16px">Primjer događaja</span>${d.look === 'oznaka' ? `<span class="tag" style="--c:${d.color}">${esc(d.name || 'Ime')}</span>` : `<span class="sub">${esc(d.name)}</span>`}</div>
 <div class="fl"><label for="ct-n">Ime</label><input class="inp" id="ct-n" data-f="name" value="${esc(d.name)}" ${locked ? 'disabled' : ''} placeholder="npr. Posao, Hobi, Kućanski poslovi"></div>`;
   if (SH.id === 'smjena') h += `<p class="hint">Ime, boju, izgled i font možeš mijenjati. Ova se kategorija ne briše jer se po njoj slaže cijeli organizator. Same smjene (naziv, vrijeme, koliko ih ima) uređuješ u Postavkama pod Smjene.</p>`;
   h += `<div class="fl"><span class="lab">Boja</span><div class="sw">${COLORS.map(c => `<button class="${d.color === c ? 'on' : ''}" style="--c:${c}" data-act="ctColor" data-v="${c}" aria-label="Boja ${c}"></button>`).join('')}<input type="color" data-f="color" value="${d.color}" aria-label="Bilo koja boja"></div></div>
@@ -877,7 +879,7 @@ const A = {
     const id = e.dataset.id || SH.id, k = e.dataset.k || V.date, it = S.items.find(i => i.id === id);
     const all = () => { S.items = S.items.filter(i => i.id !== id); save(); closeSheet(); render(); toast('Obrisano'); };
     if (it && it.rep) confirmBox('Obrisati ponavljanje?', it.title, [{ label: 'Samo ' + shortDate(k), cls: 'dark', fn: () => { it.skip = it.skip || {}; it.skip[k] = true; save(); closeSheet(); render(); toast('Obrisano za ' + shortDate(k)); } }, { label: 'Sve termine', cls: 'danger', fn: all }]);
-    else confirmBox('Obrisati stavku?', it ? it.title : '', [{ label: 'Obriši', cls: 'danger', fn: all }]);
+    else confirmBox('Obrisati događaj?', it ? it.title : '', [{ label: 'Obriši', cls: 'danger', fn: all }]);
   },
   cf(e) { const o = SH.opts[+e.dataset.i]; o.fn(); },
   toggle(e) { toggleDone(e.dataset.id, e.dataset.k); if (e.dataset.stay) drawSheet(); render(); },
@@ -902,7 +904,7 @@ const A = {
   },
   ctDel() {
     const id = SH.id, n = S.items.filter(i => i.cat === id).length;
-    confirmBox('Obrisati kategoriju?', n ? `${n} stavki ostaje, ali bez kategorije.` : '', [{ label: 'Obriši', cls: 'danger', fn: () => { S.cats = S.cats.filter(c => c.id !== id); S.items.forEach(i => { if (i.cat === id) i.cat = ''; }); save(); closeSheet(); render(); } }]);
+    confirmBox('Obrisati kategoriju?', n ? `${n} događaja ostaje, ali bez kategorije.` : '', [{ label: 'Obriši', cls: 'danger', fn: () => { S.cats = S.cats.filter(c => c.id !== id); S.items.forEach(i => { if (i.cat === id) i.cat = ''; }); save(); closeSheet(); render(); } }]);
   },
   bdSheet(e) {
     const id = e.dataset.id, b = id ? S.bdays.find(x => x.id === id) : null, k = e.dataset.k || V.date;
@@ -1015,7 +1017,7 @@ $('#imp').addEventListener('change', async e => {
   try {
     const d = JSON.parse(await f.text());
     if (!d || !Array.isArray(d.items) || !d.presets) throw new Error('x');
-    confirmBox('Vratiti podatke iz kopije?', `Kopija ima ${d.items.length} stavki i ${(d.bdays || []).length} rođendana. Ovo zamjenjuje sve što je trenutno u organizatoru.`, [{ label: 'Da, vrati kopiju', cls: 'dark', fn: () => { delete d.app; delete d.exported; S = normalize(d); save(); closeSheet(); render(); toast('Podaci vraćeni'); } }]);
+    confirmBox('Vratiti podatke iz kopije?', `Kopija ima ${d.items.length} događaja i ${(d.bdays || []).length} rođendana. Ovo zamjenjuje sve što je trenutno u organizatoru.`, [{ label: 'Da, vrati kopiju', cls: 'dark', fn: () => { delete d.app; delete d.exported; S = normalize(d); save(); closeSheet(); render(); toast('Podaci vraćeni'); } }]);
   } catch (err) { toast('Ova datoteka nije kopija organizatora'); }
 });
 
