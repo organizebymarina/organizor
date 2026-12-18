@@ -202,7 +202,7 @@ textarea.inp{height:auto;min-height:70px;padding:10px 14px}
 <button data-act="go" data-v="dan" id="nv-dan"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Danas</button>
 <button data-act="go" data-v="tjedan" id="nv-tjedan"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Tjedan</button>
 <button class="plus" data-act="addMenu" aria-label="Dodaj"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-<button data-act="go" data-v="prilagodi" id="nv-prilagodi"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Prilagodi</button>
+<button data-act="go" data-v="prilagodi" id="nv-prilagodi"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Postavke</button>
 <button data-act="go" data-v="mjesec" id="nv-mjesec"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/></svg>Mjesec</button>
 </div></nav>
 </div>
@@ -384,6 +384,9 @@ function itemsOn(k) {
   out.sort((a, b) => (toMin(a.it.time) ?? 9999) - (toMin(b.it.time) ?? 9999));
   return out;
 }
+const F = k => !S.features || S.features[k] !== false;
+const shownShift = k => F('smjene') ? shiftOn(k) : null;
+const shownBd = k => F('rodjendani') ? bdaysOn(k) : [];
 function bdaysOn(k) { const d = parse(k); return S.bdays.filter(b => +b.d === d.getDate() && +b.m === d.getMonth() + 1); }
 const hasNotes = it => it.notes && it.notes.length > 0;
 
@@ -441,16 +444,16 @@ function render() {
 }
 
 function viewDay() {
-  const k = V.date, t = today(), sh = shiftOn(k);
+  const k = V.date, t = today(), sh = shownShift(k);
   const title = k === t ? 'Danas' : k === addDays(t, 1) ? 'Sutra' : k === addDays(t, -1) ? 'Jučer' : DANI[dow(k)];
   let h = `<div class="top"><div><div class="sub">${longDate(k)} ${parse(k).getFullYear() !== new Date().getFullYear() ? parse(k).getFullYear() + '.' : ''}</div><h1>${title}</h1></div>
 <div class="arrows">${k !== t ? '<button class="pill" data-act="dayGo" data-n="0">Danas</button>' : ''}<button class="ib" data-act="dayGo" data-n="-1" aria-label="Prethodni dan">${IC.left}</button><button class="ib" data-act="dayGo" data-n="1" aria-label="Sljedeći dan">${IC.right}</button></div></div>`;
   const hol = holidayOn(k);
   if (hol) h += `<div class="banner hol">${IC.flag}${esc(hol)} · neradni dan</div>`;
-  for (const b of bdaysOn(k)) h += `<div class="banner bd">${IC.cake}Rođendan: ${esc(b.name)}${b.y ? ' (' + (parse(k).getFullYear() - b.y) + '.)' : ''}</div>`;
+  for (const b of shownBd(k)) h += `<div class="banner bd">${IC.cake}Rođendan: ${esc(b.name)}${b.y ? ' (' + (parse(k).getFullYear() - b.y) + '.)' : ''}</div>`;
   const shiftCard = (sh && sh.t !== 'slobodan') ? `<div class="shift"><div><div class="l">${esc(sh.name)}</div><div class="t">${hhmm(sh.s)} – ${hhmm(sh.e)}</div></div><button class="b" data-act="shiftSheet" data-k="${k}">Promijeni</button></div>` : '';
   if (sh && sh.t === 'slobodan') h += `<div class="shift free"><div><div class="l">Danas ne radiš</div><div class="t">Slobodan dan</div></div><button class="b" data-act="shiftSheet" data-k="${k}">Promijeni</button></div>`;
-  else if (!sh) h += `<div class="noshift"><div class="l">KOJA JE SMJENA ${k === t ? 'DANAS' : 'TAJ DAN'}?</div><div class="qs">${S.presetOrder.map(p => `<button data-act="quickShift" data-k="${k}" data-t="${p}">${esc(S.presets[p].name)}<small>${hhmm(S.presets[p].s)}–${hhmm(S.presets[p].e)}</small></button>`).join('')}<button class="fr" data-act="quickShift" data-k="${k}" data-t="slobodan">Slobodan dan</button><button data-act="shiftSheet" data-k="${k}" data-t="posebna">Posebna…</button></div></div>`;
+  else if (!sh && F('smjene')) h += `<div class="noshift"><div class="l">KOJA JE SMJENA ${k === t ? 'DANAS' : 'TAJ DAN'}?</div><div class="qs">${S.presetOrder.map(p => `<button data-act="quickShift" data-k="${k}" data-t="${p}">${esc(S.presets[p].name)}<small>${hhmm(S.presets[p].s)}–${hhmm(S.presets[p].e)}</small></button>`).join('')}<button class="fr" data-act="quickShift" data-k="${k}" data-t="slobodan">Slobodan dan</button><button data-act="shiftSheet" data-k="${k}" data-t="posebna">Posebna…</button></div></div>`;
 
   const list = itemsOn(k);
   const untimed = list.filter(o => !o.it.time), timed = list.filter(o => o.it.time);
@@ -465,6 +468,7 @@ function viewDay() {
   h += `<div class="sec">${rows.join('')}</div>`;
   h += `<form class="qa2" data-form="quickAdd"><input id="qa-in" class="inp" placeholder="Brzo dodaj za ovaj dan…" aria-label="Brzo dodaj za ovaj dan" autocomplete="off"><div class="qa"><label class="clock" for="qa-tm">${IC.clock}<input id="qa-tm" inputmode="numeric" maxlength="5" placeholder="--:--" aria-label="Vrijeme, npr. 18:30 (nije obavezno)" autocomplete="off"></label><button type="submit">Dodaj</button></div></form>`;
 
+  if (F('sitnice')) {
   const sits = S.items.filter(i => i.kind === 'sitnica' && (!i.done || i.doneDate === k));
   h += `<div class="sec"><div class="sech"><span>Sitnice · bez vremena i dana</span><span>${sits.filter(i => !i.done).length}</span></div><div class="chips">`;
   for (const i of sits) {
@@ -472,11 +476,12 @@ function viewDay() {
     h += `<span class="sit${i.done ? ' done' : ''}"><button class="sbtn" data-act="toggle" data-id="${i.id}" data-k="${k}" aria-label="${i.done ? 'Vrati' : 'Gotovo'}: ${esc(i.title)}"><span class="box${c.look === 'krug' ? ' round' : ''}${i.done ? ' on' : ''}" style="--c:${c.color}">${i.done ? IC.check : ''}</span></button><button class="tx" data-act="detail" data-id="${i.id}" data-k="${k}" style="font-family:${ff(c.font)};min-height:40px;text-align:left">${esc(i.title)}${hasNotes(i) ? ' ' + IC.note : ''}</button></span>`;
   }
   h += `</div><form class="qa" data-form="quickSit"><input id="qs-in" placeholder="Nova sitnica…" aria-label="Nova sitnica" autocomplete="off"><button type="submit">Dodaj</button></form></div>`;
+  }
   return h;
 }
 
 function weekRowData(k) {
-  const list = itemsOn(k), sh = shiftOn(k), hol = holidayOn(k), bd = bdaysOn(k);
+  const list = itemsOn(k), sh = shownShift(k), hol = holidayOn(k), bd = shownBd(k);
   const titles = list.filter(o => !isDone(o.it, o.k)).map(o => o.it.title);
   return { list, sh, hol, bd, titles };
 }
@@ -508,7 +513,7 @@ function viewWeek() {
 }
 function legend() {
   const cats = S.cats.filter(c => c.id !== 'smjena' && c.id !== 'sitnice' && c.id !== 'rodjendani');
-  return `<div class="legend">${cats.map(c => `<span><i style="--c:${c.color}"></i>${esc(c.name)}</span>`).join('')}<span><i style="--c:var(--pink)"></i>Rođendan</span><span style="color:var(--red)"><i style="--c:var(--red);border-radius:3px"></i>Blagdan</span><button data-act="go" data-v="prilagodi">Uredi</button></div>`;
+  return `<div class="legend">${cats.map(c => `<span><i style="--c:${c.color}"></i>${esc(c.name)}</span>`).join('')}${F('rodjendani') ? '<span><i style="--c:var(--pink)"></i>Rođendan</span>' : ''}<span style="color:var(--red)"><i style="--c:var(--red);border-radius:3px"></i>Blagdan</span><button data-act="go" data-v="prilagodi">Uredi</button></div>`;
 }
 
 function viewMonth() {
@@ -519,7 +524,7 @@ function viewMonth() {
   const weeks = Math.ceil((diffDays(start, first) + new Date(y, mo, 0).getDate()) / 7);
   for (let i = 0; i < weeks * 7; i++) {
     const k = addDays(start, i), d = parse(k), out = d.getMonth() !== mo - 1;
-    const list = itemsOn(k), sh = shiftOn(k), hol = holidayOn(k), bd = bdaysOn(k);
+    const list = itemsOn(k), sh = shownShift(k), hol = holidayOn(k), bd = shownBd(k);
     const dots = [...new Set(list.map(o => catOf(o.it.cat).color))].slice(0, 4).map(c => `<i style="--c:${c}"></i>`).join('') + (bd.length ? '<i style="--c:var(--pink)"></i>' : '');
     let st = '';
     if (sh) st = sh.t === 'slobodan' ? '<span class="st fr">Slobodno</span>' : `<span class="sn">${esc(shortName(sh.name))}</span><span class="st">${shortT(sh.s)}–${shortT(sh.e)}</span>`;
@@ -527,32 +532,42 @@ function viewMonth() {
     h += `<button class="mc${i % 7 === 6 ? ' sun' : ''}${out ? ' out' : ''}${k === t ? ' today' : ''}${k === V.mSel ? ' sel' : ''}" data-act="mSel" data-k="${k}" aria-label="${esc(lbl)}"><span class="n${hol || i % 7 === 6 ? ' h' : ''}">${d.getDate()}</span>${st}<span class="dots">${dots}</span>${list.some(o => hasNotes(o.it)) ? `<span class="ni">${IC.note.replace('14', '10').replace('14', '10')}</span>` : ''}</button>`;
   }
   h += '</div>';
-  const k = V.mSel, sh = shiftOn(k), hol = holidayOn(k), list = itemsOn(k), bd = bdaysOn(k);
+  const k = V.mSel, sh = shownShift(k), hol = holidayOn(k), list = itemsOn(k), bd = shownBd(k);
   h += `<div class="panel"><h2>${longDate(k)}</h2>`;
   if (hol) h += `<div class="banner hol">${IC.flag}${esc(hol)}</div>`;
   for (const b of bd) h += `<div class="banner bd">${IC.cake}Rođendan: ${esc(b.name)}</div>`;
-  h += `<div class="pl" style="font-weight:500;color:${sh ? (sh.t === 'slobodan' ? 'var(--br)' : 'var(--ol)') : 'var(--mut)'}">${sh ? (sh.t === 'slobodan' ? 'Slobodan dan' : esc(sh.name) + ' · ' + hhmm(sh.s) + '–' + hhmm(sh.e)) : 'Smjena nije upisana'}</div>`;
+  if (F('smjene')) h += `<div class="pl" style="font-weight:500;color:${sh ? (sh.t === 'slobodan' ? 'var(--br)' : 'var(--ol)') : 'var(--mut)'}">${sh ? (sh.t === 'slobodan' ? 'Slobodan dan' : esc(sh.name) + ' · ' + hhmm(sh.s) + '–' + hhmm(sh.e)) : 'Smjena nije upisana'}</div>`;
   h += list.length ? list.map(itemRow).join('') : '<div class="empty">Nema stavki.</div>';
-  h += `<div class="row"><button class="btn dark" data-act="openDay" data-k="${k}">Otvori dan</button><button class="btn olive" data-act="shiftSheet" data-k="${k}">${sh ? 'Promijeni smjenu' : '+ Smjena'}</button><button class="btn" data-act="newItem" data-k="${k}">+ Stavka</button><button class="btn" data-act="bdSheet" data-k="${k}">+ Rođendan</button></div></div>`;
+  h += `<div class="row"><button class="btn dark" data-act="openDay" data-k="${k}">Otvori dan</button>${F('smjene') ? `<button class="btn olive" data-act="shiftSheet" data-k="${k}">${sh ? 'Promijeni smjenu' : '+ Smjena'}</button>` : ''}<button class="btn" data-act="newItem" data-k="${k}">+ Stavka</button>${F('rodjendani') ? `<button class="btn" data-act="bdSheet" data-k="${k}">+ Rođendan</button>` : ''}</div></div>`;
   h += '<p class="hint">Sve je povezano. Što upišeš ovdje, odmah se vidi u danu i tjednu, i obrnuto.</p>';
   return h;
 }
 
 function viewSettings() {
-  let h = `<div class="top"><div><div class="sub">Sve po tvom</div><h1>Prilagodi</h1></div></div>`;
+  let h = `<div class="top"><div><div class="sub">Sve po tvom</div><h1>Postavke</h1></div></div>`;
   h += `<div class="card"><h2>Pozadina</h2><div class="themes">${THEMES.map(t => `<button class="${(S.theme || 'krem') === t[0] ? 'on' : ''}" data-act="setTheme" data-v="${t[0]}" aria-pressed="${(S.theme || 'krem') === t[0]}"><i style="--c:${t[2]}"></i>${t[1]}</button>`).join('')}</div></div>`;
   h += `<div class="card"><h2>Font</h2><div class="opt big">${APPFONTS.map(f => `<button class="${(S.font || 'Quicksand') === f[0] ? 'on' : ''}" data-act="setFont" data-v="${f[0]}" style="font-family:${f[0]}">${f[1]}<small>${f[2]}</small></button>`).join('')}</div></div>`;
+  const feat = (k, title, desc, note) => `<div class="prow" style="border-bottom:var(--hair) solid var(--line)">${tog(F(k), 'feat', '<span style="font-weight:600">' + title + '</span>', 'data-k="' + k + '"')}<p>${desc}</p>${note && !F(k) ? `<p style="font-style:italic">${note}</p>` : ''}</div>`;
+  h += `<div class="card"><h2>Funkcije</h2><p>Uključi samo ono što koristiš. Isključivanjem se ništa ne briše: kad je ponovno uključiš, sve je opet tu.</p>
+${feat('smjene', 'Smjene', 'Dan se slaže oko tvoje smjene. Smjenu upišeš jednim dodirom, a obaveze se poredaju prije, za vrijeme i poslije nje. Naziv i vrijeme smjene vide se i u tjednu i u mjesecu.', 'Isključeno: smjene se ne prikazuju nigdje, a dan je običan popis obaveza.')}
+${feat('rodjendani', 'Rođendani', 'Rođendan upišeš jednom (ime, dan i mjesec) i sam se ponavlja svake godine dok ga ne obrišeš. Na taj dan vidi se natpis i ružičasta točka, a može te i podsjetiti dan prije.', 'Isključeno: rođendani se ne prikazuju i ne podsjećaju.')}
+${feat('ponavljanje', 'Ponavljajući događaji', 'Za ono što se ponavlja, npr. trening utorkom i četvrtkom. Kod unosa odabereš "Ponavlja se", pa dane u tjednu, svakih koliko tjedana i koliko puta (ili do daljnjeg).', 'Isključeno: nove stavke se ne mogu ponavljati, a već upisana ponavljanja ostaju u kalendaru.')}
+${feat('sitnice', 'Sitnice', 'Male stvari bez dana i vremena, npr. kupiti baterije. Stoje skroz dolje u danu i vide se svaki dan dok ih ne označiš kao gotove. Upisuješ ih brzo, samo tekstom.', 'Isključeno: dio Sitnice se ne prikazuje, a već upisane sitnice čekaju dok je ponovno ne uključiš.')}</div>`;
   h += `<div class="card"><h2>Kategorije</h2><p>Boja, izgled, font i ime. Možeš ih mijenjati, dodavati i brisati.</p>`;
   for (const c of S.cats) h += `<button class="lrow" data-act="catSheet" data-id="${c.id}"><span class="box${c.look === 'krug' ? ' round' : ''}" style="--c:${c.color};${c.look === 'puna' ? 'background:' + c.color : ''}"></span><span class="nm" style="font-family:${ff(c.font)}">${esc(c.name)}</span><span class="sub">uredi ›</span></button>`;
   h += `<button class="btn wide" data-act="catSheet" data-id="">+ Nova kategorija</button></div>`;
+  if (F('smjene')) {
   h += `<div class="card"><h2>Smjene</h2><p>Naziv, vrijeme i broj smjena mijenjaš kad god treba. Promjena vrijedi za sve dane koji nemaju svoje posebno vrijeme.</p>`;
   for (const p of S.presetOrder) h += `<div class="prow"><div style="display:flex;gap:8px;align-items:center"><input class="inp" data-pre="${p}" data-f="name" value="${esc(S.presets[p].name)}" aria-label="Naziv smjene"><button class="ib" data-act="preDel" data-id="${p}" aria-label="Obriši smjenu ${esc(S.presets[p].name)}">${IC.x}</button></div><div class="two"><div class="fl"><label>Od</label><input class="inp" type="time" data-pre="${p}" data-f="s" value="${S.presets[p].s}" aria-label="${esc(S.presets[p].name)} od"></div><div class="fl"><label>Do</label><input class="inp" type="time" data-pre="${p}" data-f="e" value="${S.presets[p].e}" aria-label="${esc(S.presets[p].name)} do"></div></div></div>`;
   h += `<button class="btn wide" data-act="preAdd" style="margin-top:6px">+ Dodaj smjenu</button>`;
   h += `<div class="lrow"><span class="nm">Dan mi počinje u</span><input type="time" data-set="dayStart" value="${S.dayStart}" aria-label="Dan počinje u"></div></div>`;
+  }
+  if (F('rodjendani')) {
   h += `<div class="card"><h2>Rođendani</h2>`;
   const bds = [...S.bdays].sort((a, b) => (a.m - b.m) || (a.d - b.d));
   h += bds.length ? bds.map(b => `<button class="lrow" data-act="bdSheet" data-id="${b.id}"><span style="color:var(--pink)">${IC.cake}</span><span class="nm">${esc(b.name)}</span><span class="sub">${b.d}. ${MJG[b.m - 1]} ›</span></button>`).join('') : '<p>Još nema rođendana.</p>';
   h += `<button class="btn wide" data-act="bdSheet">+ Rođendan</button></div>`;
+  }
   h += `<div class="card"><h2>Podsjetnici</h2><p>Zvuk zazvoni kad je organizator otvoren na ekranu. Kad je zatvoren, mobitel ga može uspavati pa podsjetnik ne stigne na vrijeme. Za stvari koje ni slučajno ne smiješ propustiti, postavi i obični alarm na mobitelu.</p>
 <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="testSound" data-s="zvono">▶ Isprobaj zvuk</button>${('Notification' in window) && !inClaude ? `<button class="btn" data-act="askNotif">${Notification.permission === 'granted' ? 'Obavijesti su uključene' : 'Uključi obavijesti'}</button>` : ''}</div></div>`;
   h += `<div class="card"><h2>Sigurnosna kopija</h2><p>${inClaude ? 'Ovdje u Claudeu podaci se spremaju u tvoj Claude račun.' : 'Podaci su spremljeni samo na ovom mobitelu.'} Jednom tjedno spremi kopiju (npr. na OneDrive), da ništa ne izgubiš ako se mobitel pokvari ili izgubi.</p>
@@ -605,9 +620,9 @@ function shAdd() {
   return `<div class="sheet" role="dialog" aria-label="Dodaj">${hd('Što dodaješ?')}<p class="hint">${longDate(SH.k)}</p>
 <div class="opt big">
 <button data-act="newItem" data-k="${SH.k}">Zadatak ili događaj<small>za određeni dan, može se ponavljati</small></button>
-<button class="sh" data-act="shiftSheet" data-k="${SH.k}">Smjena<small>prva, druga, cijeli dan, posebna</small></button>
-<button data-act="newSit">Sitnica<small>bez dana i vremena</small></button>
-<button data-act="bdSheet" data-k="${SH.k}">Rođendan<small>ponavlja se svake godine</small></button>
+${F('smjene') ? `<button class="sh" data-act="shiftSheet" data-k="${SH.k}">Smjena<small>tvoje smjene ili posebna</small></button>` : ''}
+${F('sitnice') ? '<button data-act="newSit">Sitnica<small>bez dana i vremena</small></button>' : ''}
+${F('rodjendani') ? `<button data-act="bdSheet" data-k="${SH.k}">Rođendan<small>ponavlja se svake godine</small></button>` : ''}
 </div></div>`;
 }
 
@@ -654,7 +669,7 @@ function shItem() {
   let h = `<div class="sheet" role="dialog" aria-label="Stavka">${hd(SH.isNew ? (d.mode === 'sit' ? 'Nova sitnica' : 'Novi događaj ili zadatak') : 'Uredi stavku', 'Odustani')}
 <div class="fl"><label for="it-t">Naziv</label><input class="inp" id="it-t" data-f="title" value="${esc(d.title)}" placeholder="npr. Trening koji vodim" autocomplete="off"></div>
 <div class="fl"><span class="lab">Kategorija</span>${catChips(d.cat)}</div>
-<div class="fl"><span class="lab">Kada</span><div class="seg"><button class="${d.mode === 'dan' ? 'on' : ''}" data-act="itMode" data-v="dan">Jedan dan</button><button class="${d.mode === 'rep' ? 'on' : ''}" data-act="itMode" data-v="rep">Ponavlja se</button><button class="${d.mode === 'sit' ? 'on' : ''}" data-act="itMode" data-v="sit">Sitnica</button></div></div>`;
+<div class="fl"><span class="lab">Kada</span><div class="seg"><button class="${d.mode === 'dan' ? 'on' : ''}" data-act="itMode" data-v="dan">Jedan dan</button>${F('ponavljanje') || d.mode === 'rep' ? `<button class="${d.mode === 'rep' ? 'on' : ''}" data-act="itMode" data-v="rep">Ponavlja se</button>` : ''}${F('sitnice') || d.mode === 'sit' ? `<button class="${d.mode === 'sit' ? 'on' : ''}" data-act="itMode" data-v="sit">Sitnica</button>` : ''}</div></div>`;
   if (d.mode === 'dan') h += `<div class="fl"><label for="it-d">Datum</label><input class="inp" type="date" id="it-d" data-f="date" value="${d.date}"></div>`;
   if (d.mode !== 'sit') {
     h += `<div class="card"><span class="lab">Vrijeme događaja (nije obavezno)</span><div class="two"><div class="fl"><label for="it-tm">Od</label><input class="inp" type="time" id="it-tm" data-f="time" value="${d.time || ''}"></div>
@@ -710,7 +725,7 @@ function shCat() {
   let h = `<div class="sheet" role="dialog" aria-label="Kategorija">${hd(SH.isNew ? 'Nova kategorija' : 'Uredi kategoriju', 'Odustani')}
 <div class="prev" style="display:flex;align-items:center;gap:12px;${d.look === 'puna' ? 'background:' + d.color + '22' : ''}"><span class="box${d.look === 'krug' ? ' round' : ''}" style="--c:${d.color}"></span><span style="flex:1;font-weight:500;font-family:${ff(d.font)};font-size:16px">Primjer stavke</span>${d.look === 'oznaka' ? `<span class="tag" style="--c:${d.color}">${esc(d.name || 'Ime')}</span>` : `<span class="sub">${esc(d.name)}</span>`}</div>
 <div class="fl"><label for="ct-n">Ime</label><input class="inp" id="ct-n" data-f="name" value="${esc(d.name)}" ${locked ? 'disabled' : ''} placeholder="npr. Posao, Hobi, Kućanski poslovi"></div>`;
-  if (SH.id === 'smjena') h += `<p class="hint">Ime, boju, izgled i font možeš mijenjati. Ova se kategorija ne briše jer se po njoj slaže cijeli organizator. Same smjene (naziv, vrijeme, koliko ih ima) uređuješ u Prilagodi pod Smjene.</p>`;
+  if (SH.id === 'smjena') h += `<p class="hint">Ime, boju, izgled i font možeš mijenjati. Ova se kategorija ne briše jer se po njoj slaže cijeli organizator. Same smjene (naziv, vrijeme, koliko ih ima) uređuješ u Postavkama pod Smjene.</p>`;
   h += `<div class="fl"><span class="lab">Boja</span><div class="sw">${COLORS.map(c => `<button class="${d.color === c ? 'on' : ''}" style="--c:${c}" data-act="ctColor" data-v="${c}" aria-label="Boja ${c}"></button>`).join('')}<input type="color" data-f="color" value="${d.color}" aria-label="Bilo koja boja"></div></div>
 <div class="fl"><span class="lab">Izgled</span><div class="opt">${LOOKS.map(([v, l]) => `<button class="${d.look === v ? 'on' : ''}" data-act="ctLook" data-v="${v}">${l}</button>`).join('')}</div></div>
 <div class="fl"><span class="lab">Font</span><div class="opt">${FONTS.map(([v, l]) => `<button class="${d.font === v ? 'on' : ''}" data-act="ctFont" data-v="${v}" style="font-family:${ff(v)}">${l}</button>`).join('')}</div></div>
@@ -797,6 +812,7 @@ const A = {
       for (const k in S.shifts) { const r = S.shifts[k]; if (r.t === id) S.shifts[k] = { t: 'posebna', s: r.s || p.s, e: r.e || p.e, n: p.name }; }
       delete S.presets[id]; S.presetOrder = S.presetOrder.filter(x => x !== id); save(); closeSheet(); render(); } }]);
   },
+  feat(e) { const k = e.dataset.k; S.features = Object.assign({}, S.features); S.features[k] = !F(k); save(); render(); },
   setTheme(e) { S.theme = e.dataset.v; save(); render(); },
   addMenu() { openSheet({ type: 'add', k: V.v === 'mjesec' ? V.mSel : V.date }); },
   quickShift(e) { const t = e.dataset.t, p = S.presets[t]; setShift(e.dataset.k, t, p && p.s, p && p.e); render(); toast('Smjena upisana'); },
@@ -1014,7 +1030,7 @@ function dueAlarms() {
       out.push({ key, itemId: it.id, occ, title: it.title, time: remTime(it), snooze: it.rem.snooze || 10, sound: it.rem.sound || 'zvono', sub: it.rem.before ? 'Sutra: ' + shortDate(occ) + (it.time ? ' u ' + hhmm(it.time) : '') : (it.time ? 'u ' + hhmm(it.time) : '') });
     }
   }
-  for (const b of S.bdays) {
+  for (const b of F('rodjendani') ? S.bdays : []) {
     if (!b.remind) continue;
     const tm = addDays(t, 1), d = parse(tm);
     if (+b.d !== d.getDate() || +b.m !== d.getMonth() + 1) continue;
