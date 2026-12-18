@@ -458,7 +458,7 @@ function viewWeek() {
     if (d.sh) shTxt = d.sh.t === 'slobodan' ? '<span style="color:var(--br);font-weight:700">slobodno</span>' : `${IC.clock}${shortT(d.sh.s)}–${shortT(d.sh.e)}`;
     h += `<button class="wr${sun ? ' sun' : ''}${k === t ? ' today' : ''}" data-act="openDay" data-k="${k}">
 <div class="dn" style="color:${numColor}"><div>${DK[i]}</div><div>${parse(k).getDate()}</div></div>
-<div class="mid">${special}<div style="display:flex;align-items:center;gap:5px"><div class="tk${d.titles.length ? '' : ' none'}">${d.titles.length ? esc(d.titles.join(' · ')) : (d.list.length ? 'Sve odrađeno' : 'Slobodno')}</div>${anyNote ? IC.note : ''}</div><div class="dots">${dots}</div></div>
+<div class="mid">${special}<div style="display:flex;align-items:center;gap:5px"><div class="tk${d.titles.length ? '' : ' none'}">${d.titles.length ? esc(d.titles.join(' · ')) : (d.list.length ? 'Sve odrađeno' : d.sh ? (d.sh.t === 'slobodan' ? 'Slobodan dan' : esc(d.sh.name)) : 'Ništa upisano')}</div>${anyNote ? IC.note : ''}</div><div class="dots">${dots}</div></div>
 <div class="sh">${shTxt}</div></button>`;
   }
   h += '</div><p class="hint">Dodirni dan za detalje. Sve što upišeš u bilo kojem pregledu odmah se vidi i u ostalima.</p>';
