@@ -623,7 +623,8 @@ ${feat('rodjendani', 'Rođendani', 'Upišeš jednom i ponavlja se svake godine. 
 ${feat('ponavljanje', 'Ponavljajući događaji', 'Npr. trening utorkom i četvrtkom. Kod unosa odabereš "Ponavlja se", dane, razmak u tjednima i koliko puta.', 'Isključeno: novi događaji se ne mogu ponavljati, a već upisana ponavljanja ostaju u kalendaru.')}
 ${feat('sitnice', 'Sitnice', 'Male stvari bez dana i vremena, npr. kupiti baterije. Stoje na dnu dana dok ih ne označiš kao gotove.', 'Isključeno: dio Sitnice se ne prikazuje, a već upisane sitnice čekaju dok je ponovno ne uključiš.')}</div>`;
   h += `<div class="card"><h2>Kategorije${infoBtn('kategorije')}</h2><p>Boja, izgled, font i ime. Možeš ih mijenjati, dodavati i brisati.</p>`;
-  for (const c of S.cats) h += `<button class="lrow" data-act="catSheet" data-id="${c.id}"><span class="box${c.look === 'krug' ? ' round' : ''}" style="--c:${c.color};${c.look === 'puna' ? 'background:' + c.color : ''}"></span><span class="nm" style="font-family:${ff(c.font)}">${esc(c.name)}</span><span class="sub">uredi ›</span></button>`;
+  const catOn = c => c.id === 'smjena' ? F('smjene') : c.id === 'rodjendani' ? F('rodjendani') : c.id === 'sitnice' ? F('sitnice') : true;
+  for (const c of S.cats.filter(catOn)) h += `<button class="lrow" data-act="catSheet" data-id="${c.id}"><span class="box${c.look === 'krug' ? ' round' : ''}" style="--c:${c.color};${c.look === 'puna' ? 'background:' + c.color : ''}"></span><span class="nm" style="font-family:${ff(c.font)}">${esc(c.name)}</span><span class="sub">uredi ›</span></button>`;
   h += `<button class="btn wide" data-act="catSheet" data-id="">+ Nova kategorija</button></div>`;
   if (F('smjene')) {
   h += `<div class="card"><h2>Smjene${infoBtn('smjene')}</h2><p>${S.presetOrder.length ? 'Naziv, vrijeme i broj smjena mijenjaš kad god treba.' : 'Dodaj smjene koje imaš na poslu, npr. jutarnju i popodnevnu, s njihovim vremenom. Kasnije ih upisuješ jednim dodirom.'}</p>`;
@@ -794,12 +795,14 @@ function shCat() {
   let h = `<div class="sheet" role="dialog" aria-label="Kategorija">${hd(SH.isNew ? 'Nova kategorija' : 'Uredi kategoriju', 'Odustani')}
 <div class="prev" style="display:flex;align-items:center;gap:12px;${d.look === 'puna' ? 'background:' + d.color + '22' : ''}"><span class="box${d.look === 'krug' ? ' round' : ''}" style="--c:${d.color}"></span><span style="flex:1;font-weight:500;font-family:${ff(d.font)};font-size:16px">Primjer događaja</span>${d.look === 'oznaka' ? `<span class="tag" style="--c:${d.color}">${esc(d.name || 'Ime')}</span>` : `<span class="sub">${esc(d.name)}</span>`}</div>
 <div class="fl"><label for="ct-n">Ime</label><input class="inp" id="ct-n" data-f="name" value="${esc(d.name)}" ${locked ? 'disabled' : ''} placeholder="npr. Posao, Hobi, Kućanski poslovi"></div>`;
-  if (SH.id === 'smjena') h += `<p class="hint">Ime, boju, izgled i font možeš mijenjati. Ova se kategorija ne briše jer se po njoj slaže cijeli organizator. Same smjene (naziv, vrijeme, koliko ih ima) uređuješ u Postavkama pod Smjene.</p>`;
+  if (SH.id === 'smjena') h += `<p class="hint">Ime, boju, izgled i font možeš mijenjati. Same smjene (naziv, vrijeme, koliko ih ima) uređuješ u Postavkama pod Smjene.</p>`;
   h += `<div class="fl"><span class="lab">Boja</span><div class="sw">${COLORS.map(c => `<button class="${d.color === c ? 'on' : ''}" style="--c:${c}" data-act="ctColor" data-v="${c}" aria-label="Boja ${c}"></button>`).join('')}<input type="color" data-f="color" value="${d.color}" aria-label="Bilo koja boja"></div></div>
 <div class="fl"><span class="lab">Izgled</span><div class="opt">${LOOKS.map(([v, l]) => `<button class="${d.look === v ? 'on' : ''}" data-act="ctLook" data-v="${v}">${l}</button>`).join('')}</div></div>
 <div class="fl"><span class="lab">Font</span><div class="opt">${FONTS.map(([v, l]) => `<button class="${d.font === v ? 'on' : ''}" data-act="ctFont" data-v="${v}" style="font-family:${ff(v)}">${l}</button>`).join('')}</div></div>
 <button class="btn dark wide" data-act="ctSave">Spremi</button>`;
   if (!SH.isNew && !locked && !d.sys) h += `<button class="btn danger wide" data-act="ctDel">Obriši kategoriju</button>`;
+  const fk = { smjena: 'smjene', rodjendani: 'rodjendani', sitnice: 'sitnice' }[SH.id];
+  if (!SH.isNew && fk) h += `<p class="hint">Ova kategorija je ugrađena pa se ne može obrisati. Ako je ne koristiš, ukloni je isključivanjem ovdje. Podaci se ne brišu, a uključiti je možeš opet u Postavke › Funkcije.</p>${tog(F(fk), 'feat', 'Koristim ovu funkciju', 'data-k="' + fk + '"')}`;
   return h + '</div>';
 }
 
@@ -948,7 +951,7 @@ const A = {
       for (const k in S.shifts) { const r = S.shifts[k]; if (r.t === id) S.shifts[k] = { t: 'posebna', s: r.s || p.s, e: r.e || p.e, n: p.name }; }
       delete S.presets[id]; S.presetOrder = S.presetOrder.filter(x => x !== id); save(); closeSheet(); render(); } }]);
   },
-  feat(e) { const k = e.dataset.k; S.features = Object.assign({}, S.features); S.features[k] = !F(k); save(); render(); },
+  feat(e) { const k = e.dataset.k; S.features = Object.assign({}, S.features); S.features[k] = !F(k); save(); render(); if (SH) drawSheet(); },
   qsToggle() { V.qsOpen = !V.qsOpen; render(); if (V.qsOpen) setTimeout(() => $('#qs-in') && $('#qs-in').focus(), 30); },
   qaToggle() { V.qaOpen = !V.qaOpen; render(); if (V.qaOpen) setTimeout(() => $('#qa-in') && $('#qa-in').focus(), 30); },
   setTheme(e) { S.theme = e.dataset.v; save(); render(); },
