@@ -56,6 +56,7 @@ h1,h2,.wr .dn,.mc .n,.wkstrip b{font-variant-numeric:lining-nums;font-feature-se
 .box.round{border-radius:50%}
 .box.on{background:var(--br);border-color:var(--br)}
 .box svg{width:12px;height:12px}
+.it,.sit,.wr{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .it .body{flex:1;text-align:left;display:flex;flex-direction:column;gap:1px;padding:6px 0}
 .it .tt{font-size:15px;font-weight:500;display:block;overflow-wrap:anywhere}.it .tt svg{vertical-align:-2px;margin-left:4px}
 .it .mm{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -588,7 +589,7 @@ addEventListener('popstate', e => {
 });
 function drawSheet() {
   if (!SH) return;
-  const fn = { add: shAdd, shift: shShift, item: shItem, detail: shDetail, cat: shCat, bd: shBd, confirm: shConfirm, alarm: shAlarm, backup: shBackup }[SH.type];
+  const fn = { acts: shActs, add: shAdd, shift: shShift, item: shItem, detail: shDetail, cat: shCat, bd: shBd, confirm: shConfirm, alarm: shAlarm, backup: shBackup }[SH.type];
   const sc = ov.querySelector('.sheet,.dlg'); const top = sc ? sc.scrollTop : 0;
   ov.innerHTML = fn();
   const nsc = ov.querySelector('.sheet,.dlg'); if (nsc) nsc.scrollTop = top;
@@ -729,6 +730,11 @@ ${tog(d.remind, 'bdRem', 'Podsjeti me dan prije (sa zvukom)')}
 ${up.length ? `<div class="fl"><span class="lab">Nadolazeći rođendani</span>${up.map(({ b, k }) => `<div class="lrow"><span style="color:var(--pink)">${IC.cake}</span><span class="nm">${esc(b.name)}</span><span class="sub">${shortDate(k)}</span></div>`).join('')}</div>` : ''}</div>`;
 }
 
+function shActs() {
+  const it = S.items.find(i => i.id === SH.id); if (!it) { setTimeout(closeSheet); return ''; }
+  return `<div class="dlg" role="dialog" aria-label="${esc(it.title)}"><h2 style="margin:0;font-size:22px">${esc(it.title)}</h2>
+<button class="btn dark wide" data-act="editItem" data-id="${it.id}">Uredi</button><button class="btn danger wide" data-act="itDel" data-id="${it.id}" data-k="${SH.k}">Obriši</button><button class="btn ghost wide" data-act="close">Odustani</button></div>`;
+}
 function shConfirm() {
   return `<div class="dlg" role="alertdialog" aria-label="${esc(SH.title)}"><h2 style="margin:0;font-size:20px">${esc(SH.title)}</h2>${SH.text ? `<p class="hint">${esc(SH.text)}</p>` : ''}
 ${SH.opts.map((o, i) => `<button class="btn ${o.cls || ''} wide" data-act="cf" data-i="${i}">${esc(o.label)}</button>`).join('')}${SH.exit ? '' : '<button class="btn ghost wide" data-act="close">Odustani</button>'}</div>`;
@@ -887,7 +893,19 @@ const A = {
   alOff() { const a = SH.a; S.fired[a.key] = 1; delete S.snooze[a.key]; save(); closeSheet(); }
 };
 
+/* long press on an item: Uredi / Obriši */
+let lpTimer = null, lpFired = false, lpX = 0, lpY = 0;
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest('[data-act=detail]'); lpFired = false; clearTimeout(lpTimer);
+  if (!el || (SH && SH.type !== 'detail')) return;
+  lpX = e.clientX; lpY = e.clientY;
+  lpTimer = setTimeout(() => { lpFired = true; try { navigator.vibrate && navigator.vibrate(25); } catch (x) {} openSheet({ type: 'acts', center: true, id: el.dataset.id, k: el.dataset.k }); }, 550);
+});
+document.addEventListener('pointermove', e => { if (lpTimer && Math.hypot(e.clientX - lpX, e.clientY - lpY) > 10) clearTimeout(lpTimer); });
+for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, () => clearTimeout(lpTimer));
+document.addEventListener('contextmenu', e => { if (e.target.closest('[data-act=detail]')) e.preventDefault(); });
 document.addEventListener('click', e => {
+  if (lpFired) { lpFired = false; e.preventDefault(); return; }
   unlockAudio();
   const el = e.target.closest('[data-act]');
   if (el && A[el.dataset.act]) { e.preventDefault(); A[el.dataset.act](el); return; }
